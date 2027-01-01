@@ -14,3 +14,4 @@ pub mod progress;
 pub mod session;
 pub mod snapshot;
 pub mod training;
+pub mod ui;

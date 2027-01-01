@@ -3,7 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::content::Language;
-use crate::session::{Content, Limit, Mode, TestConfig};
+use crate::core::metrics::mean;
+use crate::session::{Content, Limit, Mode, Summary, TestConfig};
+use crate::training::adaptive::{self, Ranking};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Goal {
@@ -162,6 +164,64 @@ pub fn plan(day: &str, minutes: u32, s: &Situation) -> Plan {
     Plan { day: day.into(), minutes, steps }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recommendation {
+    pub config: TestConfig,
+    pub reason: String,
+}
+
+/// The single most useful next exercise. Accuracy comes before speed.
+pub fn recommend(
+    sessions: &[Summary],
+    ranking: &Ranking,
+    level: u8,
+    target_accuracy: u8,
+    language: Language,
+) -> Recommendation {
+    let base = TestConfig { language, difficulty: level, ..Default::default() };
+    let ranked: Vec<&Summary> = sessions.iter().filter(|s| s.ranked).take(5).collect();
+    let of = |f: fn(&Summary) -> Option<f64>| {
+        mean(&ranked.iter().filter_map(|s| f(s)).collect::<Vec<_>>())
+    };
+    let Some(accuracy) = of(|s| Some(s.accuracy)) else {
+        return Recommendation {
+            config: TestConfig { mode: Mode::Assessment, ..base },
+            reason: "A one-minute assessment sets your baseline.".into(),
+        };
+    };
+    let target = f64::from(target_accuracy);
+    if accuracy < target - 2.0 {
+        return Recommendation {
+            config: TestConfig { mode: Mode::Accuracy, min_accuracy: target_accuracy, ..base },
+            reason: format!(
+                "Recent accuracy is {accuracy:.1}%, below your {target_accuracy}% target. Slow down a little."
+            ),
+        };
+    }
+    let weak: Vec<&str> = ranking
+        .weak_chars()
+        .take(2)
+        .chain(ranking.weak_combinations().take(2))
+        .map(|a| a.token.as_str())
+        .collect();
+    if !weak.is_empty() {
+        return Recommendation {
+            config: adaptive::config_for(level, language, target),
+            reason: format!("Targets your weakest spots: {}.", weak.join(", ")),
+        };
+    }
+    if let Some(c) = of(|s| s.consistency).filter(|c| *c < 70.0) {
+        return Recommendation {
+            config: TestConfig { mode: Mode::Practice, pace: true, ..base },
+            reason: format!("Consistency is {c:.0}%. Follow the pace marker for an even rhythm."),
+        };
+    }
+    Recommendation {
+        config: TestConfig { mode: Mode::Burst, limit: Limit::Seconds(15), ..base },
+        reason: "Accuracy is on target and nothing stands out as weak, so work on peak speed.".into(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -184,6 +244,20 @@ mod tests {
         let minutes: Vec<u32> = p.steps.iter().map(|s| s.seconds() / 60).collect();
         assert_eq!(minutes, [2, 4, 3, 3, 2, 1]);
         assert_eq!(p.steps[1].kind, StepKind::WeakKeys);
+    }
+
+    #[test]
+    fn recommendations_put_accuracy_first() {
+        use crate::training::adaptive::tests::summary;
+        let next = |sessions: &[Summary]| {
+            recommend(sessions, &Ranking::default(), 3, 97, Language::English).config.mode
+        };
+        assert_eq!(next(&[]), Mode::Assessment);
+        assert_eq!(next(&vec![summary(Mode::Test, 90.0, 1); 5]), Mode::Accuracy);
+        assert_eq!(next(&vec![summary(Mode::Test, 98.0, 1); 5]), Mode::Burst);
+        let mut uneven = summary(Mode::Test, 98.0, 1);
+        uneven.consistency = Some(50.0);
+        assert_eq!(next(&vec![uneven; 5]), Mode::Practice);
     }
 
     #[test]
