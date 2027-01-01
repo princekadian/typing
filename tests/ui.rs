@@ -65,7 +65,11 @@ impl Window {
     }
 
     fn key(&mut self, key: Key, modifiers: Modifiers) {
-        self.frame(vec![press(key, modifiers)]);
+        let mut up = press(key, modifiers);
+        if let Event::Key { pressed, .. } = &mut up {
+            *pressed = false;
+        }
+        self.frame(vec![press(key, modifiers), up]);
     }
 
     fn type_text(&mut self, text: &str) {

@@ -11,7 +11,7 @@ sleep 1; openbox > /dev/null 2>&1 & sleep 1
 # The desktop has no theme setting here, so both themes are fixed.
 theme() { printf '[appearance]\ntheme_mode = "Fixed"\ntheme = "%s"\n' "$1" > "$data/settings-1.toml"; }
 start() { ./target/debug/keywright & app=$!; sleep 4; xdotool search --name Keywright windowactivate --sync; }
-stop() { xdotool search --name Keywright windowclose; wait $app || true; }
+stop() { xdotool search --name Keywright windowquit; wait $app || true; }
 shot() { sleep 0.7; import -window root "out/$1.png"; echo "$1"; }
 page() { xdotool mousemove "$((X + 60))" "$((Y + 75 + $1 * 35))" click 1; }
 locate() { eval "$(xdotool getwindowgeometry --shell "$(xdotool search --name Keywright | tail -1)")"; echo "window at $X,$Y"; }

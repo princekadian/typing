@@ -60,7 +60,8 @@ fn frames(ctx: &Context, app: &mut App, name: &str, n: usize, event: impl Fn(&Ap
         };
         app.input_time = Instant::now();
         let t = Instant::now();
-        let out = ctx.run_ui(input, |ui| app.frame(ui));
+        let mut out = ctx.run_ui(input, |ui| app.frame(ui));
+        out.textures_delta.clear();
         black_box(ctx.tessellate(out.shapes, out.pixels_per_point));
         // The first frames build the font atlas.
         if i >= 20 {
@@ -137,7 +138,7 @@ fn main() {
     let t = Instant::now();
     while !app.loaded {
         std::thread::sleep(Duration::from_millis(10));
-        let _ = ctx.run_ui(RawInput::default(), |ui| app.frame(ui));
+        ctx.run_ui(RawInput::default(), |ui| app.frame(ui)).textures_delta.clear();
         assert!(t.elapsed() < Duration::from_secs(60), "loading takes too long");
     }
     for (page, name) in [

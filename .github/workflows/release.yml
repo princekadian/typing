@@ -1,0 +1,101 @@
+# Builds the Windows executable, portable ZIP and installer, and tests them on Windows.
+# The files are attached to the run; a tag such as v1.0.0 also publishes them as a release.
+name: release
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-deny }
+      - name: Vulnerabilities, licenses and sources
+        shell: bash
+        run: set -o pipefail; cargo deny --locked check 2>&1 | tee audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: audit, path: audit.log }
+
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: wintest-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: wintest-
+      - run: rustup update stable --no-self-update; rustup default stable
+      - name: Test
+        shell: bash
+        run: set -o pipefail; cargo test --locked --no-fail-fast 2>&1 | tee test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test-log, path: test.log }
+
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: winrel-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: winrel-
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-about }
+      - run: rustup update stable --no-self-update; rustup default stable
+      - name: Build
+        run: cargo build --release --locked --bin keywright --example demo_data
+      - name: License notices
+        run: cargo about generate --locked about.hbs -o THIRD_PARTY.html
+      - name: Package
+        shell: pwsh
+        run: ./installer/package.ps1
+      - name: Test the packages
+        shell: pwsh
+        run: ./installer/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: keywright-windows, path: dist/ }
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [audit, test-windows, package]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: keywright-windows, path: dist }
+      - run: gh release create "${{ github.ref_name }}" dist/*.exe dist/*.zip dist/SHA256SUMS.txt --repo "${{ github.repository }}" --title "Keywright ${{ github.ref_name }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Development feedback, removed before the final version.
+  output:
+    if: always() && github.ref == 'refs/heads/main'
+    needs: [audit, test-windows, package]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: |
+          echo "${{ github.sha }}" > out/sha.txt
+          echo "audit ${{ needs.audit.result }}, test ${{ needs.test-windows.result }}, package ${{ needs.package.result }}" > out/status.txt
+          cd out && git init -q -b ci-windows && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Output for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-windows

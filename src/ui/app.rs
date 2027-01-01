@@ -934,7 +934,7 @@ impl App {
             .show(ui, |ui| {
                 let salt = self.page as usize;
                 egui::ScrollArea::vertical().id_salt(salt).auto_shrink(false).show(ui, |ui| {
-                    ui.set_max_width((ui.available_width() - 14.0).min(1060.0));
+                    ui.set_max_width((ui.available_width() - 14.0).clamp(0.0, 1060.0));
                     if !self.loaded {
                         widgets::muted(ui, &self.palette, "Loading your history…");
                         return;
