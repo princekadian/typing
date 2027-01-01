@@ -202,7 +202,7 @@ impl App {
             return;
         }
         egui::Grid::new("changes").num_columns(5).spacing([24.0, 5.0]).show(ui, |ui| {
-            for h in ["", "Accuracy before", "Accuracy now", "Interval before", "Interval now"] {
+            for h in ["", "Accuracy, all time", "Accuracy, recent", "Interval, all time", "Interval, recent"] {
                 muted(ui, &p, h);
             }
             ui.end_row();

@@ -161,6 +161,19 @@ fn shortcuts_do_not_type_and_typing_is_no_shortcut() {
 }
 
 #[test]
+fn pages_can_be_used_with_the_keyboard() {
+    let mut w = Window::new(0);
+    w.frame(vec![]);
+    for _ in 0..2 {
+        w.key(Key::Tab, Modifiers::NONE);
+        w.frame(vec![]);
+    }
+    w.key(Key::Enter, Modifiers::NONE);
+    w.frame(vec![]);
+    assert_eq!(w.app.page, Page::Practice);
+}
+
+#[test]
 fn losing_the_focus_pauses() {
     let mut w = Window::new(0);
     w.start(Limit::Seconds(60));

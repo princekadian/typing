@@ -62,6 +62,14 @@ jobs:
       - run: rustup update stable --no-self-update; rustup default stable
       - name: Build
         run: cargo build --release --locked --bin keywright --example demo_data
+      - name: Measuring tools
+        shell: bash
+        run: |
+          cargo bench --no-run --locked
+          mkdir -p measure && cp target/release/examples/demo_data.exe measure/
+          cp "$(ls -t target/release/deps/perf-*.exe target/release/build/*/*/out/perf-*.exe 2>/dev/null | head -1)" measure/perf.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: measure, path: measure/ }
       - name: License notices
         run: cargo about generate --locked about.hbs -o THIRD_PARTY.html
       - name: Package

@@ -633,7 +633,12 @@ impl App {
         {
             return Some(action);
         }
+        let can_restart = matches!(self.page, Page::Typing | Page::Results);
         for action in Action::ALL {
+            // Elsewhere, Tab and Enter move between buttons and press them.
+            if action == Action::Restart && !can_restart {
+                continue;
+            }
             if let Some(b) = self.settings.shortcuts.get(action)
                 && b.first.matches(key, m)
             {

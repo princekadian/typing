@@ -379,7 +379,9 @@ impl App {
                     .filter(|(name, _)| physical_index(name) == Some(i))
                     .map(|(_, a)| a.attempts)
                     .sum();
-                muted(ui, &p, format!("Key pressed {presses:.0} times"));
+                if presses > 0.0 {
+                    muted(ui, &p, format!("Key pressed {presses:.0} times"));
+                }
             });
         }
         if let Some(t) = choice {
