@@ -25,7 +25,7 @@ click() { xdotool mousemove "$((X + $1))" "$((Y + $2))"; sleep 0.3; xdotool clic
 page 4; sleep 0.5; click 857 220; sleep 0.5; shot key-details
 page 8; sleep 0.5; click 612 82; shot settings-keyboard
 click 938 82; shot settings-data
-page 2; sleep 0.5; click 560 190; click 270 392; sleep 1
+page 2; sleep 0.5; click 560 190; shot tests-words; click 270 392; sleep 1
 xdotool type --delay 130 "abcd the quic and fore this hers some what ever it "; sleep 1; shot results
 xdotool mousemove "$((X + 500))" "$((Y + 300))" click --repeat 8 5; shot results-2
 click 70 62; click 370 138; sleep 1

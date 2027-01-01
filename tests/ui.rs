@@ -4,7 +4,9 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use eframe::egui::{Context, Event, Key, Modifiers, Pos2, RawInput, Rect, vec2};
+use eframe::egui::{
+    Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape, vec2,
+};
 use keywright::config::paths::Paths;
 use keywright::config::settings::AppState;
 use keywright::core::engine::Phase;
@@ -43,6 +45,11 @@ impl Window {
     }
 
     fn frame(&mut self, events: Vec<Event>) {
+        self.draw(events);
+    }
+
+    /// Draws a frame and returns the center of every text on it.
+    fn draw(&mut self, events: Vec<Event>) -> Vec<(String, Pos2)> {
         let input = RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(self.size[0], self.size[1]))),
             events,
@@ -52,7 +59,29 @@ impl Window {
         self.app.previous_input = self.app.input_time;
         self.app.input_time = Instant::now();
         let app = &mut self.app;
-        self.ctx.run_ui(input, |ui| app.frame(ui)).textures_delta.clear();
+        let mut output = self.ctx.run_ui(input, |ui| app.frame(ui));
+        output.textures_delta.clear();
+        let texts = output.shapes.iter().filter_map(|s| match &s.shape {
+            Shape::Text(t) => Some((t.galley.text().to_owned(), t.visual_bounding_rect().center())),
+            _ => None,
+        });
+        texts.collect()
+    }
+
+    fn click(&mut self, label: &str) {
+        let texts = self.draw(vec![]);
+        let found = texts.iter().find(|(t, _)| t == label);
+        let pos = found.unwrap_or_else(|| panic!("no {label:?} in {texts:?}")).1;
+        let button = |pressed| Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        self.frame(vec![Event::PointerMoved(pos)]);
+        self.frame(vec![button(true)]);
+        self.frame(vec![button(false)]);
+        self.frame(vec![]);
     }
 
     fn wait(&mut self, done: impl Fn(&App) -> bool) {
@@ -158,6 +187,20 @@ fn shortcuts_do_not_type_and_typing_is_no_shortcut() {
     assert!(w.app.live.is_none());
     w.key(Key::Num5, Modifiers::COMMAND | Modifiers::CTRL);
     assert_eq!(w.app.page, Page::History);
+}
+
+#[test]
+fn a_test_is_set_up_with_the_mouse() {
+    let mut w = Window::new(20);
+    w.click("Typing tests");
+    assert_eq!(w.app.page, Page::Tests);
+    w.click("10");
+    w.click("Start test");
+    let live = w.app.live.as_ref().expect("the test starts");
+    assert_eq!(live.recipe.config.limit, Limit::Words(10));
+    let text = live.engine.target.text().to_owned();
+    w.type_text(&text);
+    assert_eq!(w.app.page, Page::Results);
 }
 
 #[test]
