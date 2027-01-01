@@ -301,7 +301,7 @@ fn flush(
             }
             Edit::Extra { typed: j } => out.add(if typed[j].trim().is_empty() {
                 Pattern::PrematureSpace
-            } else if j > 0 && typed[j - 1] == typed[j] {
+            } else if typed.get(j + 1) == Some(&typed[j]) || (j > 0 && typed[j - 1] == typed[j]) {
                 Pattern::RepeatedCharacter
             } else {
                 Pattern::ExtraCharacter

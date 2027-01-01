@@ -72,7 +72,9 @@ pub fn simulate(config: &TestConfig, seed: u64, at: i64, who: &Typist) -> (Summa
         layout: keyboard.name.clone(),
         targets: vec![],
         completed,
-        ranked: completed && m.duration_s >= MIN_RANKED_SECONDS && m.accuracy >= MIN_RANKED_ACCURACY,
+        ranked: completed
+            && m.duration_s >= MIN_RANKED_SECONDS
+            && m.accuracy >= MIN_RANKED_ACCURACY,
         wpm: m.wpm,
         raw_wpm: m.raw_wpm,
         accuracy: m.accuracy,
@@ -98,9 +100,26 @@ pub fn history(n: usize, per_day: usize, now: i64) -> Vec<(Summary, Detail)> {
     let step = 86_400 / per_day.max(1) as i64;
     let configs = [
         TestConfig { difficulty: 3, ..Default::default() },
-        TestConfig { difficulty: 3, limit: Limit::Words(50), punctuation: true, capitals: true, ..Default::default() },
-        TestConfig { difficulty: 3, content: Content::Sentences, limit: Limit::Seconds(30), ..Default::default() },
-        TestConfig { difficulty: 3, mode: Mode::Practice, content: Content::Numbers, limit: Limit::Seconds(30), ..Default::default() },
+        TestConfig {
+            difficulty: 3,
+            limit: Limit::Words(50),
+            punctuation: true,
+            capitals: true,
+            ..Default::default()
+        },
+        TestConfig {
+            difficulty: 3,
+            content: Content::Sentences,
+            limit: Limit::Seconds(30),
+            ..Default::default()
+        },
+        TestConfig {
+            difficulty: 3,
+            mode: Mode::Practice,
+            content: Content::Numbers,
+            limit: Limit::Seconds(30),
+            ..Default::default()
+        },
     ];
     // Simulating is slow compared with storing, so long histories repeat a set of sessions.
     let distinct = n.min(160);

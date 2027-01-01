@@ -72,7 +72,8 @@ fn deleting_sessions_equals_never_having_typed_them() {
     let mut b = Repository::in_memory().unwrap();
     fill(&mut a, 1, 5, 5, now);
     fill(&mut b, 1, 5, 5, now);
-    let (s, d) = simulate(&TestConfig::default(), 99, now, &Typist { wpm: 150.0, ..Default::default() });
+    let (s, d) =
+        simulate(&TestConfig::default(), 99, now, &Typist { wpm: 150.0, ..Default::default() });
     let id = b.save_session(1, &s, &d).unwrap();
     assert_ne!(a.records(1).unwrap(), b.records(1).unwrap());
     b.delete_sessions(1, &[id]).unwrap();
@@ -133,15 +134,17 @@ fn csv_files_have_a_row_per_item() {
 fn a_file_that_is_no_database_is_kept_and_replaced() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("k.db");
-    std::fs::write(&path, b"this is not a database, but it may matter to someone".repeat(50)).unwrap();
+    std::fs::write(&path, b"this is not a database, but it may matter to someone".repeat(50))
+        .unwrap();
     let (repo, warning) = open_or_recover(&path);
     assert!(warning.is_some());
     let mut repo = repo.unwrap();
     fill(&mut repo, 1, 1, 1, unix_now());
     drop(repo);
-    let kept = std::fs::read_dir(dir.path()).unwrap().filter_map(Result::ok).any(|f| {
-        std::fs::read(f.path()).is_ok_and(|b| b.starts_with(b"this is not a database"))
-    });
+    let kept = std::fs::read_dir(dir.path())
+        .unwrap()
+        .filter_map(Result::ok)
+        .any(|f| std::fs::read(f.path()).is_ok_and(|b| b.starts_with(b"this is not a database")));
     assert!(kept);
 }
 

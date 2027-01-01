@@ -27,7 +27,13 @@ impl Window {
         let dir = tempfile::tempdir().unwrap();
         let paths = Paths { root: dir.path().into() };
         if sessions > 0 {
-            common::fill(&mut Repository::open(&paths.database()).unwrap(), 1, sessions, 3, unix_now());
+            common::fill(
+                &mut Repository::open(&paths.database()).unwrap(),
+                1,
+                sessions,
+                3,
+                unix_now(),
+            );
         }
         let ctx = Context::default();
         let app = App::new(&ctx, paths, AppState::default()).unwrap();
@@ -46,7 +52,7 @@ impl Window {
         self.app.previous_input = self.app.input_time;
         self.app.input_time = Instant::now();
         let app = &mut self.app;
-        let _ = self.ctx.run_ui(input, |ui| app.frame(ui));
+        self.ctx.run_ui(input, |ui| app.frame(ui)).textures_delta.clear();
     }
 
     fn wait(&mut self, done: impl Fn(&App) -> bool) {
@@ -198,7 +204,11 @@ fn unsaved_text_never_reaches_the_disk() {
         w.app.settings.typing.keep_keystrokes = true;
         let secret = "zebra quilt secret";
         w.app.start_recipe(keywright::ui::typing::Recipe {
-            config: TestConfig { content: Content::Custom(0), limit: Limit::Text, ..Default::default() },
+            config: TestConfig {
+                content: Content::Custom(0),
+                limit: Limit::Text,
+                ..Default::default()
+            },
             seed: 1,
             targets: Default::default(),
             tokens: vec![],
@@ -242,7 +252,8 @@ fn settings_survive_a_restart() {
     w.frame(vec![]);
     let Window { app, _dir: dir, .. } = w;
     drop(app);
-    let app = App::new(&Context::default(), Paths { root: dir.path().into() }, AppState::default()).unwrap();
+    let app = App::new(&Context::default(), Paths { root: dir.path().into() }, AppState::default())
+        .unwrap();
     assert_eq!(app.settings.training.target_wpm, 111);
     assert_eq!(app.settings.appearance.font_size, 40.0);
 }

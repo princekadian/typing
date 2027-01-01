@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Third-party licenses</title>
+<style>body{font:15px/1.5 sans-serif;max-width:50em;margin:2em auto;padding:0 1em}pre{white-space:pre-wrap;background:#f3f3f1;padding:1em}</style></head>
+<body>
+<h1>Third-party licenses</h1>
+<p>Keywright contains the following open source components. The bundled word lists, sentences, paragraphs, code samples and icon were made for Keywright and share its MIT license.</p>
+{{#each licenses}}
+<h2>{{name}}</h2>
+<ul>{{#each used_by}}<li>{{crate.name}} {{crate.version}}</li>{{/each}}</ul>
+<pre>{{text}}</pre>
+{{/each}}
+</body>
+</html>

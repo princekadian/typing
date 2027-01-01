@@ -677,9 +677,8 @@ impl App {
                 }
                 let blink = u128::from(self.settings.cursor.blink_ms.max(1));
                 let idle = now.saturating_duration_since(live.last_input).as_millis();
-                let visible = !self.settings.cursor.blink
-                    || running
-                    || (idle / blink).is_multiple_of(2);
+                let visible =
+                    !self.settings.cursor.blink || running || (idle / blink).is_multiple_of(2);
                 let text_top = y + (line_height - base.font_id.size * 1.25) / 2.0;
                 let full =
                     Rect::from_min_size(pos2(*x, text_top), vec2(w, base.font_id.size * 1.25));

@@ -169,6 +169,8 @@ pub struct App {
     armed: Option<(Action, Chord)>,
     fullscreen: bool,
     window: Option<[f32; 2]>,
+    /// Process start, until the first page with data is drawn.
+    started: Option<Instant>,
     pub practice: practice::State,
     pub analytics: analytics::State,
     pub progress: progress::State,
@@ -213,6 +215,7 @@ impl App {
             previous_input: now,
             armed: None,
             window: None,
+            started: None,
             practice: Default::default(),
             analytics: Default::default(),
             progress: Default::default(),
@@ -226,6 +229,11 @@ impl App {
         app.prune();
         app.reload();
         Ok(app)
+    }
+
+    /// Logs how long it takes until the first page with data.
+    pub fn timed(self, started: Instant) -> Self {
+        Self { started: Some(started), ..self }
     }
 
     // Background work
@@ -998,6 +1006,11 @@ impl eframe::App for App {
         self.window =
             size.map(|s| s.map(|v| v * self.settings.appearance.ui_scale)).or(self.window);
         self.frame(ui);
+        if self.loaded
+            && let Some(t) = self.started.take()
+        {
+            tracing::info!("ready after {} ms", t.elapsed().as_millis());
+        }
     }
 
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {

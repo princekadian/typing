@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs the real application on a virtual display and photographs every page.
+set -eu
+sudo apt-get install -y -qq xdotool imagemagick openbox > /dev/null
+cargo build --bin keywright --example demo_data
+data=$(mktemp -d)
+./target/debug/examples/demo_data "$data" 150
+Xvfb :9 -screen 0 1280x860x24 > /dev/null 2>&1 &
+export DISPLAY=:9 KEYWRIGHT_DATA=$data LIBGL_ALWAYS_SOFTWARE=1 KEYWRIGHT_LOG=info
+sleep 1; openbox > /dev/null 2>&1 & sleep 1
+# The desktop has no theme setting here, so both themes are fixed.
+theme() { printf '[appearance]\ntheme_mode = "Fixed"\ntheme = "%s"\n' "$1" > "$data/settings-1.toml"; }
+start() { ./target/debug/keywright & app=$!; sleep 4; xdotool search --name Keywright windowactivate --sync; }
+stop() { xdotool search --name Keywright windowclose; wait $app || true; }
+shot() { sleep 0.7; import -window root "out/$1.png"; echo "$1"; }
+page() { xdotool mousemove "$((X + 60))" "$((Y + 75 + $1 * 35))" click 1; }
+locate() { eval "$(xdotool getwindowgeometry --shell "$(xdotool search --name Keywright | tail -1)")"; echo "window at $X,$Y"; }
+
+theme Graphite; start; locate
+shot dashboard
+n=0; for name in dashboard practice tests adaptive analytics progress history achievements settings; do
+  page $n; shot "page-$name"; n=$((n + 1))
+done
+xdotool key ctrl+Return; sleep 1
+xdotool type --delay 60 "the xuick and"; shot typing
+xdotool key Escape; sleep 0.5; stop
+theme Paper; start; locate
+shot light-dashboard; page 4; shot light-analytics
+xdotool mousemove "$((X + 500))" "$((Y + 300))" click --repeat 12 5; shot light-analytics-2
+stop
+cat "$data/keywright.log"

@@ -218,10 +218,12 @@ fn burst(events: &[Event], seconds: f64) -> Option<f64> {
     if seconds < BURST_SECONDS {
         return None;
     }
-    let times = attempt_times(events);
+    // Whole microseconds, because rounding would move events across the edge of the window.
+    let times: Vec<u64> = events.iter().filter(|e| e.kind.is_attempt()).map(|e| e.t_us).collect();
+    let window = (BURST_SECONDS * 1e6) as u64;
     let (mut start, mut best) = (0, 0);
     for (end, t) in times.iter().enumerate() {
-        while t - times[start] >= BURST_SECONDS {
+        while t - times[start] >= window {
             start += 1;
         }
         best = best.max(end + 1 - start);

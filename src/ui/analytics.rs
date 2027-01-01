@@ -129,11 +129,11 @@ impl Sum {
     }
 
     pub fn accuracy(&self) -> Option<f64> {
-        (self.attempts > 0.0).then(|| (1.0 - self.errors / self.attempts) * 100.0)
+        (self.attempts > 0.0).then_some((1.0 - self.errors / self.attempts) * 100.0)
     }
 
     pub fn interval(&self) -> Option<f64> {
-        (self.timed > 0.0).then(|| self.ms / self.timed)
+        (self.timed > 0.0).then_some(self.ms / self.timed)
     }
 }
 
