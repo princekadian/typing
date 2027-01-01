@@ -237,10 +237,10 @@ impl Aggregate {
         self.attempts - self.correct
     }
     pub fn mean_interval(&self) -> Option<f64> {
-        (self.timed > 0.0).then(|| self.sum_ms / self.timed)
+        (self.timed > 0.0).then_some(self.sum_ms / self.timed)
     }
     pub fn recent_interval(&self) -> Option<f64> {
-        (self.recent_timed > 0.5).then(|| self.recent_sum_ms / self.recent_timed)
+        (self.recent_timed > 0.5).then_some(self.recent_sum_ms / self.recent_timed)
     }
 
     /// Interpolated from the histogram, so accurate to about a bin width.
