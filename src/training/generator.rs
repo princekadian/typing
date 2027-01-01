@@ -246,8 +246,13 @@ impl Generator {
                 2 => self.alphanumeric(),
                 _ => self.general_word(),
             },
-            _ if self.config.weak_focus && self.chance(0.6) => self.focused_word(true),
-            _ => self.general_word(),
+            _ => {
+                if self.config.weak_focus && self.chance(0.6) {
+                    self.focused_word(true)
+                } else {
+                    self.general_word()
+                }
+            }
         }
     }
 
