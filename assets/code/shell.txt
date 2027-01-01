@@ -1,0 +1,16 @@
+for file in *.log; do
+  lines=$(wc -l < "$file")
+  if [ "$lines" -gt 1000 ]; then
+    gzip -9 "$file" && echo "packed $file"
+  fi
+done
+%%
+find . -type f -name "*.tmp" -mtime +7 -print0 | xargs -0 rm -f
+grep -rn "TODO" src/ | sort | uniq -c | head -20
+tar -czf "backup-$(date +%F).tar.gz" ./notes
+%%
+#!/usr/bin/env bash
+set -euo pipefail
+
+name="${1:?usage: greet <name>}"
+printf 'Hello, %s!\n' "$name"

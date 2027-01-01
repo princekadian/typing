@@ -1,0 +1,24 @@
+.layout {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 2rem 5%;
+}
+%%
+@media (max-width: 720px) {
+  .layout > nav {
+    position: sticky;
+    top: 0;
+    background: rgba(20, 24, 28, 0.9);
+  }
+}
+%%
+:root {
+  --accent: #2f8f83;
+}
+
+a:not(.plain):hover::after {
+  content: "\2192";
+  color: var(--accent);
+  margin-left: 0.25em;
+}

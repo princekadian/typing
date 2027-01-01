@@ -1,0 +1,26 @@
+def moving_average(values, size=3):
+    if size < 1:
+        raise ValueError("size must be positive")
+    window = []
+    for value in values:
+        window.append(value)
+        if len(window) > size:
+            window.pop(0)
+        yield sum(window) / len(window)
+%%
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Basket:
+    owner: str
+    items: dict[str, int] = field(default_factory=dict)
+
+    def add(self, name: str, count: int = 1) -> None:
+        self.items[name] = self.items.get(name, 0) + count
+%%
+with open("notes.txt", encoding="utf-8") as source:
+    lines = [line.rstrip() for line in source if line.strip()]
+
+longest = max(lines, key=len, default="")
+print(f"{len(lines)} lines, longest has {len(longest)} characters")

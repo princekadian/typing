@@ -1,0 +1,19 @@
+SELECT c.name, COUNT(o.id) AS orders, SUM(o.total) AS revenue
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE c.created_at >= '2024-01-01'
+GROUP BY c.name
+HAVING COUNT(o.id) > 3
+ORDER BY revenue DESC;
+%%
+CREATE TABLE readings (
+    id INTEGER PRIMARY KEY,
+    sensor TEXT NOT NULL,
+    value REAL CHECK (value >= 0),
+    taken_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_readings_sensor ON readings (sensor, taken_at);
+%%
+UPDATE accounts
+SET balance = balance - 25.50, updated_at = NOW()
+WHERE id = 42 AND balance >= 25.50;

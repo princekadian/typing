@@ -1,0 +1,23 @@
+{
+  "name": "weather-station",
+  "version": "2.4.1",
+  "sensors": [
+    { "id": 1, "type": "wind", "enabled": true },
+    { "id": 2, "type": "rain", "enabled": false }
+  ],
+  "interval": 30.5
+}
+%%
+{
+  "user": {
+    "name": "Ada",
+    "roles": ["editor", "reviewer"],
+    "lastLogin": null,
+    "limits": { "daily": 250, "burst": 40 }
+  }
+}
+%%
+[
+  { "path": "C:\\logs\\app.txt", "size": 20480 },
+  { "path": "/var/log/app.log", "size": 1.5e6 }
+]

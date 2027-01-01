@@ -1,0 +1,7 @@
+/target
+/dist
+/podcli-clips
+/graphify-out
+*.db
+*.db-wal
+*.db-shm

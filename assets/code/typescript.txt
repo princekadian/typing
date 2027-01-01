@@ -1,0 +1,27 @@
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+export function distance(a: Point, b: Point): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+%%
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string };
+
+function unwrap<T>(result: Result<T>): T {
+  if (result.ok) return result.value;
+  throw new Error(result.error);
+}
+%%
+const cache = new Map<string, Promise<number>>();
+
+export async function load(key: string): Promise<number> {
+  const hit = cache.get(key);
+  if (hit !== undefined) return hit;
+  const pending = compute(key);
+  cache.set(key, pending);
+  return pending;
+}

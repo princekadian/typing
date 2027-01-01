@@ -1,0 +1,47 @@
+# Development feedback. Writes logs, the formatted source and Cargo.lock to the ci-output branch.
+name: dev
+on:
+  push:
+    branches: [dev]
+permissions:
+  contents: write
+concurrency:
+  group: dev
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: dev-${{ hashFiles('Cargo.toml') }}-${{ github.sha }}
+          restore-keys: |
+            dev-${{ hashFiles('Cargo.toml') }}-
+            dev-
+      - name: System libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev xvfb libgl1-mesa-dri libgtk-3-dev libxkbcommon-x11-0
+      - name: Check
+        shell: bash
+        run: |
+          mkdir -p out
+          rustup toolchain install stable --profile minimal -c clippy,rustfmt --no-self-update 2>&1 | tail -1
+          rustup default stable && rustc -V > out/status.txt
+          step() { local n=$1; shift; if "$@" > "out/$n.log" 2>&1; then echo "$n ok" >> out/status.txt; else echo "$n FAILED" >> out/status.txt; return 1; fi; }
+          step fmt cargo fmt || true
+          git diff > out/fmt.patch
+          step clippy cargo clippy --all-targets --message-format short -- -D warnings || step check cargo check --all-targets || true
+          step test cargo test --no-fail-fast || true
+          if [ -x ci/dev-extra.sh ]; then step extra ci/dev-extra.sh || true; fi
+          cp Cargo.lock out/ || true
+      - name: Publish output
+        if: always()
+        run: |
+          echo "${{ github.sha }}" > out/sha.txt
+          cd out && git init -q -b ci-output && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Output for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-output

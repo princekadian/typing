@@ -1,0 +1,31 @@
+#include <string>
+#include <vector>
+
+std::vector<std::string> split(const std::string& text, char sep) {
+    std::vector<std::string> parts;
+    size_t start = 0;
+    for (size_t i = 0; i <= text.size(); ++i) {
+        if (i == text.size() || text[i] == sep) {
+            parts.push_back(text.substr(start, i - start));
+            start = i + 1;
+        }
+    }
+    return parts;
+}
+%%
+template <typename T>
+class Stack {
+public:
+    void push(T value) { items_.push_back(std::move(value)); }
+    bool empty() const { return items_.empty(); }
+
+private:
+    std::vector<T> items_;
+};
+%%
+auto oldest = std::max_element(
+    people.begin(), people.end(),
+    [](const auto& a, const auto& b) { return a.age < b.age; });
+if (oldest != people.end()) {
+    std::cout << oldest->name << " (" << oldest->age << ")\n";
+}

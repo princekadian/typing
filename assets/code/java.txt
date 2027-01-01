@@ -1,0 +1,22 @@
+public final class Counter {
+    private int value = 0;
+
+    public synchronized int next() {
+        value += 1;
+        return value;
+    }
+}
+%%
+Map<String, Integer> lengths = new HashMap<>();
+for (String word : text.split("\\s+")) {
+    lengths.merge(word.toLowerCase(), 1, Integer::sum);
+}
+lengths.forEach((key, count) -> System.out.println(key + ": " + count));
+%%
+try (var reader = Files.newBufferedReader(path)) {
+    return reader.lines()
+        .filter(line -> !line.isBlank())
+        .toList();
+} catch (IOException error) {
+    throw new IllegalStateException("cannot read " + path, error);
+}

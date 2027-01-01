@@ -1,0 +1,20 @@
+function debounce(callback, delay = 200) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => callback(...args), delay);
+  };
+}
+%%
+const response = await fetch(`/api/items/${id}`);
+if (!response.ok) {
+  throw new Error(`request failed: ${response.status}`);
+}
+const { name, tags = [] } = await response.json();
+console.log(name, tags.join(", "));
+%%
+const groups = items.reduce((result, item) => {
+  const key = item.type ?? "other";
+  (result[key] ||= []).push(item);
+  return result;
+}, {});

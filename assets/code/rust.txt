@@ -1,0 +1,29 @@
+fn median(values: &mut [f64]) -> Option<f64> {
+    if values.is_empty() {
+        return None;
+    }
+    values.sort_by(f64::total_cmp);
+    Some(values[values.len() / 2])
+}
+%%
+#[derive(Debug, Clone)]
+struct Task {
+    id: u32,
+    name: String,
+    done: bool,
+}
+
+impl Task {
+    fn finish(&mut self) -> &str {
+        self.done = true;
+        &self.name
+    }
+}
+%%
+let total: u64 = lines
+    .iter()
+    .filter_map(|line| line.split_once('='))
+    .filter(|(key, _)| !key.starts_with("//"))
+    .map(|(_, value)| value.trim().parse::<u64>().unwrap_or(0))
+    .sum();
+println!("total = {total:>8}");
