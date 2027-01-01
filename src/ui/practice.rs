@@ -1,10 +1,10 @@
 //! Practice, typing tests, adaptive training and the editor for own texts.
 
-use eframe::egui::{self, DragValue, ProgressBar, RichText, TextEdit, Ui};
+use eframe::egui::{self, DragValue, RichText, TextEdit, Ui};
 
 use super::app::{App, Confirm};
 use super::typing::Recipe;
-use super::widgets::{choose, duration, muted, primary, row, section, show_token, title, toggle};
+use super::widgets::{choose, duration, muted, primary, progress, row, section, show_token, title, toggle};
 use crate::analytics::stats::TokenKind;
 use crate::analytics::weakness::{self, Assessment};
 use crate::config::settings::Intensity;
@@ -71,7 +71,7 @@ fn limit_editor(ui: &mut Ui, limit: &mut Limit, allow_text: bool) {
                 ui.selectable_value(limit, Limit::Seconds(s), Limit::Seconds(s).label());
             }
             let mut custom = if let Limit::Seconds(s) = *limit { s } else { 90 };
-            let drag = DragValue::new(&mut custom).range(5..=7200).suffix(" s");
+            let drag = DragValue::new(&mut custom).range(5..=7200).prefix("Custom: ").suffix(" s");
             if ui.add(drag).on_hover_text("Any time in seconds").changed() {
                 *limit = Limit::Seconds(custom);
             }
@@ -83,7 +83,7 @@ fn limit_editor(ui: &mut Ui, limit: &mut Limit, allow_text: bool) {
                 ui.selectable_value(limit, Limit::Words(n), n.to_string());
             }
             let mut custom = if let Limit::Words(n) = *limit { n } else { 75 };
-            let drag = DragValue::new(&mut custom).range(1..=5000).suffix(" words");
+            let drag = DragValue::new(&mut custom).range(1..=5000).prefix("Custom: ").suffix(" words");
             if ui.add(drag).on_hover_text("Any number of words").changed() {
                 *limit = Limit::Words(custom);
             }
@@ -596,8 +596,7 @@ impl App {
             let total: u32 = plan.steps.iter().map(|s| s.seconds()).sum();
             let done: u32 = plan.steps.iter().filter(|s| s.done).map(|s| s.seconds()).sum();
             let text = format!("{} of {}", duration(f64::from(done)), duration(f64::from(total)));
-            let bar = ProgressBar::new(done as f32 / total.max(1) as f32);
-            ui.add(bar.desired_width(360.0).fill(p.accent).text(RichText::new(text).color(p.text)));
+            progress(ui, &p, f64::from(done) / f64::from(total.max(1)), &text);
             let next = plan.steps.iter().position(|s| !s.done);
             egui::Grid::new("plan").num_columns(4).spacing([20.0, 8.0]).show(ui, |ui| {
                 for (i, s) in plan.steps.iter().enumerate() {
@@ -622,7 +621,7 @@ impl App {
             for m in PLAN_MINUTES {
                 ui.selectable_value(&mut minutes, m, format!("{m} min"));
             }
-            ui.add(DragValue::new(&mut minutes).range(3..=180).suffix(" min"));
+            ui.add(DragValue::new(&mut minutes).range(3..=180).prefix("Custom: ").suffix(" min"));
             let label = if data.plan.is_some() { "Replace plan" } else { "Create plan" };
             if ui.button(label).clicked() {
                 self.create_plan(minutes);

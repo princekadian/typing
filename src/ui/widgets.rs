@@ -54,6 +54,20 @@ pub fn primary(ui: &mut Ui, p: &Palette, text: &str) -> Response {
     ui.add(egui::Button::new(label).fill(p.accent))
 }
 
+/// A thin bar with its text beside it.
+pub fn progress(ui: &mut Ui, p: &Palette, share: f64, text: &str) {
+    ui.horizontal(|ui| {
+        let (rect, r) = ui.allocate_exact_size(vec2(260.0, 8.0), egui::Sense::hover());
+        let painter = ui.painter();
+        painter.rect_filled(rect, 4.0, p.line);
+        let mut done = rect;
+        done.set_width(rect.width() * share.clamp(0.0, 1.0) as f32);
+        painter.rect_filled(done, 4.0, p.accent);
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ProgressIndicator, true, text));
+        ui.label(text);
+    });
+}
+
 /// A settings row: name on the left, control on the right.
 pub fn row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
     ui.horizontal(|ui| {

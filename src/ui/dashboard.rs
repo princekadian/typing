@@ -1,10 +1,10 @@
 //! Dashboard and achievements.
 
-use eframe::egui::{self, ProgressBar, RichText, Ui};
+use eframe::egui::{self, RichText, Ui};
 
 use super::app::{App, Page};
 use super::charts::{LineChart, Series};
-use super::widgets::{date, date_time, duration, muted, optional, primary, section, stats, title};
+use super::widgets::{date, date_time, duration, muted, optional, primary, progress, section, stats, title};
 use crate::achievements;
 
 impl App {
@@ -34,14 +34,8 @@ impl App {
 
         section(ui, "Today");
         let goal = f64::from(self.settings.training.daily_minutes) * 60.0;
-        let share = (data.today_seconds / goal.max(1.0)) as f32;
         let text = format!("{} of {}", duration(data.today_seconds), duration(goal));
-        ui.add(
-            ProgressBar::new(share.min(1.0))
-                .desired_width(360.0)
-                .fill(p.accent)
-                .text(RichText::new(text).color(p.text)),
-        );
+        progress(ui, &p, data.today_seconds / goal.max(1.0), &text);
 
         if data.sessions.is_empty() {
             section(ui, "Nothing here yet");

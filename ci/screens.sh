@@ -13,7 +13,7 @@ theme() { printf '[appearance]\ntheme_mode = "Fixed"\ntheme = "%s"\n' "$1" > "$d
 start() { ./target/debug/keywright & app=$!; sleep 4; xdotool search --name Keywright windowactivate --sync; }
 stop() { xdotool search --name Keywright windowquit; wait $app || true; }
 shot() { sleep 0.7; import -window root "out/$1.png"; echo "$1"; }
-page() { xdotool mousemove "$((X + 60))" "$((Y + 75 + $1 * 35))" click 1; }
+page() { xdotool mousemove "$((X + 60))" "$((Y + 62 + $1 * 35))" click 1; }
 locate() { eval "$(xdotool getwindowgeometry --shell "$(xdotool search --name Keywright | tail -1)")"; echo "window at $X,$Y"; }
 
 theme Graphite; start; locate
@@ -21,11 +21,19 @@ shot dashboard
 n=0; for name in dashboard practice tests adaptive analytics progress history achievements settings; do
   page $n; shot "page-$name"; n=$((n + 1))
 done
+click() { xdotool mousemove "$((X + $1))" "$((Y + $2))" click 1; }
+page 4; sleep 0.5; click 857 220; sleep 0.5; shot key-details
+page 8; sleep 0.5; click 612 82; shot settings-keyboard
+click 938 82; shot settings-data
+page 2; sleep 0.5; click 560 190; click 270 392; sleep 1
+xdotool type --delay 130 "abcd the quic and fore this hers some what ever it "; shot results
+xdotool mousemove "$((X + 500))" "$((Y + 300))" click --repeat 8 5; shot results-2
 xdotool key ctrl+Return; sleep 1
 xdotool type --delay 60 "the xuick and"; shot typing
 xdotool key Escape; sleep 0.5; stop
 theme Paper; start; locate
 shot light-dashboard; page 4; shot light-analytics
+xdotool mousemove "$((X + 500))" "$((Y + 600))"; sleep 0.2
 xdotool mousemove "$((X + 500))" "$((Y + 300))" click --repeat 12 5; shot light-analytics-2
 stop
 cat "$data/keywright.log"
