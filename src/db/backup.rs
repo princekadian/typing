@@ -173,8 +173,8 @@ pub fn sessions_csv(sessions: &[Summary], path: &Path) -> Result<()> {
          accuracy_pct,consistency_pct,attempts,errors,backspaces\n",
     );
     for s in sessions {
-        let time = chrono::DateTime::from_timestamp(s.started_at, 0)
-            .map_or_else(String::new, |t| t.format("%Y-%m-%dT%H:%M:%SZ").to_string());
+        let time = jiff::Timestamp::from_second(s.started_at)
+            .map_or_else(|_| String::new(), |t| t.strftime("%Y-%m-%dT%H:%M:%SZ").to_string());
         let consistency = s.consistency.map_or_else(String::new, |c| format!("{c:.2}"));
         let _ = writeln!(
             out,

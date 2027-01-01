@@ -137,11 +137,7 @@ pub fn duration(seconds: f64) -> String {
 }
 
 pub fn date_time(at: i64) -> String {
-    use chrono::TimeZone;
-    chrono::Local
-        .timestamp_opt(at, 0)
-        .earliest()
-        .map_or_else(String::new, |t| t.format("%Y-%m-%d %H:%M").to_string())
+    crate::db::local_time(at, "%Y-%m-%d %H:%M").unwrap_or_default()
 }
 
 pub fn date(at: i64) -> String {

@@ -14,10 +14,11 @@ if ($DemoData) { & $DemoData $data 1000 }
 $env:KEYWRIGHT_DATA = $data; $env:KEYWRIGHT_LOG = 'info'
 
 function Get-Private($p) {
-    (Get-Counter "\Process V2(keywright:$($p.Id))\Working Set - Private").CounterSamples[0].CookedValue / 1MB
+    (Get-Counter "\Process V2($($p.ProcessName):$($p.Id))\Working Set - Private").CounterSamples[0].CookedValue / 1MB
 }
 function Measure-Load($p, $seconds, $name) {
     $p.Refresh(); $cpu = $p.TotalProcessorTime.TotalMilliseconds; $t = [Diagnostics.Stopwatch]::StartNew()
+    $quiet = $null
     if ($name -eq 'typing') {
         # About 100 WPM: letters and spaces, posted to this window only.
         $keys = 'THE AND FOR ARE '
@@ -27,11 +28,20 @@ function Measure-Load($p, $seconds, $name) {
             [Win.Api]::PostMessage($p.MainWindowHandle, 0x101, $vk, [IntPtr]0xC0000001L) | Out-Null
             Start-Sleep -Milliseconds 110
         }
-    } else { Start-Sleep $seconds }
+    } else {
+        # Moving the mouse over the window redraws it, so the share of silent seconds is shown too.
+        $last = $cpu; $silent = 0
+        foreach ($i in 1..$seconds) {
+            Start-Sleep 1; $p.Refresh(); $now = $p.TotalProcessorTime.TotalMilliseconds
+            if ($now -eq $last) { $silent++ }; $last = $now
+        }
+        $quiet = "$silent of $seconds"
+    }
     $p.Refresh()
     [pscustomobject]@{
         State = $name
         'CPU % of one core' = [math]::Round(($p.TotalProcessorTime.TotalMilliseconds - $cpu) / $t.ElapsedMilliseconds * 100, 2)
+        'Seconds without any CPU' = $quiet
         'Private working set MB' = [math]::Round((Get-Private $p), 1)
         'Working set MB' = [math]::Round($p.WorkingSet64 / 1MB, 1)
         'Private bytes MB' = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
@@ -59,7 +69,7 @@ try {
         $p.CloseMainWindow() | Out-Null
         if (-not $p.WaitForExit(5000)) { 'Did not close within 5 s'; Stop-Process -Id $p.Id }
     }
-    Select-String -Path "$data\keywright.log" -Pattern 'ready after.*|ERROR.*' | ForEach-Object { $_.Matches[0].Value }
+    if (Test-Path "$data\keywright.log") { Select-String -Path "$data\keywright.log" -Pattern 'ready after.*|ERROR.*' | ForEach-Object { $_.Matches[0].Value } }
 } finally {
     if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id }
     Remove-Item -Recurse -Force $data

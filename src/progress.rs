@@ -55,8 +55,7 @@ pub fn improvement(sessions: &[Summary]) -> Option<(f64, f64)> {
 }
 
 fn previous_day(day: &str) -> Option<String> {
-    let d = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
-    Some(d.pred_opt()?.format("%Y-%m-%d").to_string())
+    Some(day.parse::<jiff::civil::Date>().ok()?.yesterday().ok()?.to_string())
 }
 
 /// Consecutive days with at least a minute of practice. Today may still be missing.

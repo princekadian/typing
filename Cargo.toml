@@ -20,10 +20,10 @@ name = "perf"
 harness = false
 
 [dependencies]
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 cpal = "0.18.2"
 directories = "6"
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "system_fonts", "wayland", "x11"] }
+jiff = "0.2"
 rand = { version = "0.10.5", default-features = false, features = ["std", "std_rng"] }
 rfd = "0.18"
 rusqlite = { version = "0.44", features = ["bundled"] }

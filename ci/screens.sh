@@ -13,8 +13,8 @@ theme() { printf '[appearance]\ntheme_mode = "Fixed"\ntheme = "%s"\n' "$1" > "$d
 start() { ./target/debug/keywright & app=$!; sleep 4; xdotool search --name Keywright windowactivate --sync; }
 stop() { xdotool key alt+F4; wait $app || true; }
 shot() { sleep 0.7; import -window root "out/$1.png"; echo "$1"; }
-page() { xdotool mousemove "$((X + 60))" "$((Y + 62 + $1 * 35))" click 1; }
-locate() { eval "$(xdotool getwindowgeometry --shell "$(xdotool search --name Keywright | tail -1)")"; echo "window at $X,$Y"; }
+page() { xdotool mousemove "$((X + 60))" "$((Y + 76 + $1 * 35))" click 1; }
+locate() { eval "$(xdotool getwindowgeometry --shell "$(xdotool search --name Keywright | tail -1)")"; Y=$((Y - 20)); echo "window at $X,$Y"; }  # xdotool counts the title bar twice
 
 theme Graphite; start; locate
 shot dashboard
@@ -28,7 +28,7 @@ click 938 82; shot settings-data
 page 2; sleep 0.5; click 560 190; shot tests-words; click 270 392; sleep 1
 xdotool type --delay 130 "abcd the quic and fore this hers some what ever it "; sleep 1; shot results
 xdotool mousemove "$((X + 500))" "$((Y + 300))" click --repeat 8 5; shot results-2
-click 70 62; click 370 138; sleep 1
+click 70 76; click 458 138; sleep 1
 xdotool type --delay 60 "the xuick and"; shot typing
 xdotool key Escape; sleep 0.5; stop
 theme Paper; start; locate

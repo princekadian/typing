@@ -52,14 +52,16 @@ pub fn migrate(conn: &mut Connection, migrations: &[&str], now: i64) -> Result<(
 
 /// Seconds since the Unix epoch.
 pub fn unix_now() -> i64 {
-    chrono::Utc::now().timestamp()
+    jiff::Timestamp::now().as_second()
 }
 
 /// Local calendar day of a Unix time, `YYYY-MM-DD`.
 pub fn local_day(at: i64) -> String {
-    use chrono::TimeZone;
-    chrono::Local
-        .timestamp_opt(at, 0)
-        .earliest()
-        .map_or_else(|| "1970-01-01".into(), |t| t.format("%Y-%m-%d").to_string())
+    local_time(at, "%Y-%m-%d").unwrap_or_else(|| "1970-01-01".into())
+}
+
+/// A Unix time in the time zone of the system. `None` outside the supported years.
+pub fn local_time(at: i64, format: &str) -> Option<String> {
+    let t = jiff::Timestamp::from_second(at).ok()?;
+    Some(t.to_zoned(jiff::tz::TimeZone::system()).strftime(format).to_string())
 }
