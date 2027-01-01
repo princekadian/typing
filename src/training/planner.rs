@@ -137,13 +137,19 @@ pub fn plan(day: &str, minutes: u32, s: &Situation) -> Plan {
         },
     ));
     if wants(Goal::Endurance) {
-        let long = TestConfig { mode: Mode::Endurance, content: Content::Paragraphs, ..base.clone() };
+        let long =
+            TestConfig { mode: Mode::Endurance, content: Content::Paragraphs, ..base.clone() };
         parts.push((speed, "Endurance", StepKind::Plain, long));
     } else {
         let pace = TestConfig { mode: Mode::Speed, pace: true, ..base.clone() };
         parts.push((speed, "Controlled speed", StepKind::Plain, pace));
     }
-    parts.push((1, "Final assessment", StepKind::Plain, TestConfig { mode: Mode::Assessment, ..base }));
+    parts.push((
+        1,
+        "Final assessment",
+        StepKind::Plain,
+        TestConfig { mode: Mode::Assessment, ..base },
+    ));
 
     let weight: u32 = parts.iter().map(|p| p.0).sum();
     let total = minutes * 60;
@@ -218,7 +224,8 @@ pub fn recommend(
     }
     Recommendation {
         config: TestConfig { mode: Mode::Burst, limit: Limit::Seconds(15), ..base },
-        reason: "Accuracy is on target and nothing stands out as weak, so work on peak speed.".into(),
+        reason: "Accuracy is on target and nothing stands out as weak, so work on peak speed."
+            .into(),
     }
 }
 
@@ -273,7 +280,8 @@ mod tests {
 
     #[test]
     fn the_plan_follows_the_typist() {
-        let p = plan("d", 15, &Situation { weak_keys: false, weak_combinations: false, ..situation() });
+        let p =
+            plan("d", 15, &Situation { weak_keys: false, weak_combinations: false, ..situation() });
         assert!(p.steps.iter().all(|s| s.kind == StepKind::Plain));
         let slow = plan("d", 15, &situation()).steps[0].seconds();
         let fast = plan("d", 15, &Situation { wpm: Some(130.0), ..situation() }).steps[0].seconds();

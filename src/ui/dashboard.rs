@@ -14,7 +14,9 @@ impl App {
         title(ui, "Dashboard");
 
         let r = self.recommendation();
-        ui.label(RichText::new(format!("{}: {}", r.config.mode.label(), r.config.label())).size(17.0));
+        ui.label(
+            RichText::new(format!("{}: {}", r.config.mode.label(), r.config.label())).size(17.0),
+        );
         muted(ui, &p, &r.reason);
         ui.add_space(4.0);
         let mut start = None;
@@ -34,9 +36,12 @@ impl App {
         let goal = f64::from(self.settings.training.daily_minutes) * 60.0;
         let share = (data.today_seconds / goal.max(1.0)) as f32;
         let text = format!("{} of {}", duration(data.today_seconds), duration(goal));
-        ui.add(ProgressBar::new(share.min(1.0)).desired_width(360.0).fill(p.accent).text(
-            RichText::new(text).color(p.text),
-        ));
+        ui.add(
+            ProgressBar::new(share.min(1.0))
+                .desired_width(360.0)
+                .fill(p.accent)
+                .text(RichText::new(text).color(p.text)),
+        );
 
         if data.sessions.is_empty() {
             section(ui, "Nothing here yet");
@@ -48,15 +53,19 @@ impl App {
         let recent = data.windows.first().and_then(|w| w.1);
         let best = data.records.iter().map(|r| r.wpm).fold(0.0, f64::max);
         let trend = data.improvement.map_or("–".into(), |(w, _)| format!("{w:+.1}"));
-        stats(ui, &p, &[
-            (optional(recent.map(|a| a.wpm), ""), "WPM, last 5"),
-            (recent.map_or("–".into(), |a| format!("{:.1}%", a.accuracy)), "accuracy, last 5"),
-            (optional(recent.and_then(|a| a.consistency), "%"), "consistency, last 5"),
-            (if best > 0.0 { format!("{best:.0}") } else { "–".into() }, "best WPM, any test"),
-            (trend, "WPM change, recent"),
-            (duration(data.total_seconds), "total practice"),
-            (data.streak.to_string(), "day streak"),
-        ]);
+        stats(
+            ui,
+            &p,
+            &[
+                (optional(recent.map(|a| a.wpm), ""), "WPM, last 5"),
+                (recent.map_or("–".into(), |a| format!("{:.1}%", a.accuracy)), "accuracy, last 5"),
+                (optional(recent.and_then(|a| a.consistency), "%"), "consistency, last 5"),
+                (if best > 0.0 { format!("{best:.0}") } else { "–".into() }, "best WPM, any test"),
+                (trend, "WPM change, recent"),
+                (duration(data.total_seconds), "total practice"),
+                (data.streak.to_string(), "day streak"),
+            ],
+        );
 
         let ranked: Vec<_> = data.sessions.iter().filter(|s| s.ranked).take(50).collect();
         if ranked.len() > 1 {
@@ -142,7 +151,14 @@ impl App {
         let data = self.data.clone();
         title(ui, "Achievements");
         let n = data.achievements.len();
-        muted(ui, &p, format!("{n} of {} earned. They can be turned off in the settings.", achievements::ALL.len()));
+        muted(
+            ui,
+            &p,
+            format!(
+                "{n} of {} earned. They can be turned off in the settings.",
+                achievements::ALL.len()
+            ),
+        );
         ui.add_space(10.0);
         egui::Grid::new("achievements").num_columns(3).spacing([28.0, 12.0]).show(ui, |ui| {
             for a in &achievements::ALL {
@@ -150,7 +166,11 @@ impl App {
                 let name = RichText::new(a.title).strong();
                 ui.label(if earned.is_some() { name.color(p.accent) } else { name.color(p.muted) });
                 ui.label(a.requirement);
-                muted(ui, &p, earned.map_or("Not yet".into(), |(_, at)| format!("Earned {}", date(*at))));
+                muted(
+                    ui,
+                    &p,
+                    earned.map_or("Not yet".into(), |(_, at)| format!("Earned {}", date(*at))),
+                );
                 ui.end_row();
             }
         });

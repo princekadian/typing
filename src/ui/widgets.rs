@@ -59,10 +59,14 @@ pub fn row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
     ui.horizontal(|ui| {
         let width = (ui.available_width() * 0.45).clamp(170.0, 300.0);
         let name = ui
-            .allocate_ui_with_layout(vec2(width, 30.0), Layout::left_to_right(Align::Center), |ui| {
-                ui.set_min_width(width);
-                ui.label(label)
-            })
+            .allocate_ui_with_layout(
+                vec2(width, 30.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.set_min_width(width);
+                    ui.label(label)
+                },
+            )
             .inner;
         ui.label_inputs_by(name.id, add)
     })

@@ -411,9 +411,7 @@ impl Settings {
             self.performance.fps_limit = self.performance.fps_limit.clamp(20, 500);
         }
         let builtin: Vec<String> = keyboard::builtin().into_iter().map(|l| l.name).collect();
-        self.keyboard
-            .custom_layouts
-            .retain(|l| l.validate().is_ok() && !builtin.contains(&l.name));
+        self.keyboard.custom_layouts.retain(|l| l.validate().is_ok() && !builtin.contains(&l.name));
         if !self.layouts().iter().any(|l| l.name == self.training.layout) {
             self.training.layout = "QWERTY".into();
         }
@@ -522,12 +520,16 @@ mod tests {
     #[test]
     fn settings_survive_toml() {
         let mut s = Settings::default();
-        s.appearance.custom_themes.push(Theme { name: "Mine".into(), ..Theme::builtin().remove(1) });
+        s.appearance
+            .custom_themes
+            .push(Theme { name: "Mine".into(), ..Theme::builtin().remove(1) });
         s.appearance.theme = "Mine".into();
         s.appearance.theme_mode = ThemeMode::Fixed;
         s.training.goals = Goal::ALL.to_vec();
         s.keyboard.fingers = vec![1, 2, 3];
-        s.keyboard.custom_layouts.push(LayoutDef { name: "Own".into(), ..keyboard::builtin().remove(1) });
+        s.keyboard
+            .custom_layouts
+            .push(LayoutDef { name: "Own".into(), ..keyboard::builtin().remove(1) });
         s.training.layout = "Own".into();
         let text = s.to_toml().unwrap();
         assert_eq!(Settings::from_toml(&text).unwrap(), s);

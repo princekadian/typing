@@ -13,8 +13,15 @@ pub const SPACE: usize = KEY_COUNT;
 pub const ISO_KEY: usize = KEY_COUNT + 1;
 
 pub const FINGER_NAMES: [&str; 9] = [
-    "Left little", "Left ring", "Left middle", "Left index", "Right index", "Right middle",
-    "Right ring", "Right little", "Thumb",
+    "Left little",
+    "Left ring",
+    "Left middle",
+    "Left index",
+    "Right index",
+    "Right middle",
+    "Right ring",
+    "Right little",
+    "Thumb",
 ];
 const DEFAULT_FINGERS: [&[u8]; 4] = [
     &[0, 0, 1, 2, 3, 3, 4, 4, 5, 6, 7, 7, 7],
@@ -25,11 +32,55 @@ const DEFAULT_FINGERS: [&[u8]; 4] = [
 
 /// Key names reported by the window system, in the order of the key table.
 const PHYSICAL: [&str; KEY_COUNT + 2] = [
-    "Backtick", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "Minus", "Equals", //
-    "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "OpenBracket", "CloseBracket", "Backslash", //
-    "A", "S", "D", "F", "G", "H", "J", "K", "L", "Semicolon", "Quote", //
-    "Z", "X", "C", "V", "B", "N", "M", "Comma", "Period", "Slash", //
-    "Space", "IntlBackslash",
+    "Backtick",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0",
+    "Minus",
+    "Equals", //
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P",
+    "OpenBracket",
+    "CloseBracket",
+    "Backslash", //
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "Semicolon",
+    "Quote", //
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    "N",
+    "M",
+    "Comma",
+    "Period",
+    "Slash", //
+    "Space",
+    "IntlBackslash",
 ];
 
 #[derive(Debug, Error, PartialEq, Eq)]

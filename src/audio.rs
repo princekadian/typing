@@ -138,7 +138,8 @@ mod tests {
     fn cues_are_short_bounded_and_fade_out() {
         for cue in [Cue::Key, Cue::Error, Cue::Done] {
             let n = (cue.seconds() * 48_000.0) as usize;
-            let peak = (0..n).map(|i| cue.sample(i as f32 / 48_000.0, 1.0).abs()).fold(0.0, f32::max);
+            let peak =
+                (0..n).map(|i| cue.sample(i as f32 / 48_000.0, 1.0).abs()).fold(0.0, f32::max);
             assert!(peak > 0.1 && peak <= 1.0, "{cue:?} {peak}");
             assert!(cue.sample(cue.seconds(), 1.0).abs() < 0.06, "{cue:?} ends with a click");
         }

@@ -81,7 +81,8 @@ pub fn read(path: &Path) -> Result<Backup> {
         return Err(DbError::Invalid("This backup was made by a newer version.".into()));
     }
     for (i, (s, d)) in b.sessions.iter().enumerate() {
-        check(s, d).map_err(|why| DbError::Invalid(format!("Session {} is invalid: {why}", i + 1)))?;
+        check(s, d)
+            .map_err(|why| DbError::Invalid(format!("Session {} is invalid: {why}", i + 1)))?;
     }
     b.settings.sanitize();
     Ok(b)
@@ -161,7 +162,8 @@ pub fn import(repo: &mut Repository, backup: Backup) -> Result<(i64, Settings)> 
 
 /// Quotes a field, and defuses text that a spreadsheet would run as a formula.
 fn field(s: &str) -> String {
-    let s = if s.starts_with(['=', '+', '-', '@', '\t', '\r']) { format!("'{s}") } else { s.into() };
+    let s =
+        if s.starts_with(['=', '+', '-', '@', '\t', '\r']) { format!("'{s}") } else { s.into() };
     if s.contains([',', '"', '\n', '\r']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s }
 }
 

@@ -6,7 +6,9 @@ use super::app::{App, Confirm, Page, save_dialog};
 use super::charts::{LineChart, Series, bars};
 use super::theme::Palette;
 use super::typing::Recipe;
-use super::widgets::{date_time, duration, muted, optional, primary, section, show_token, stats, title};
+use super::widgets::{
+    date_time, duration, muted, optional, primary, section, show_token, stats, title,
+};
 use crate::analytics::errors::Pattern;
 use crate::analytics::stats::{Delta, DeltaMap};
 use crate::core::engine::is_space;
@@ -79,39 +81,53 @@ fn columns(ui: &mut Ui, add: [&mut dyn FnMut(&mut Ui); 2]) {
 pub fn report(ui: &mut Ui, p: &Palette, s: &Summary, d: &Detail, data: &Snapshot) {
     let m = &d.metrics;
     let pct = |v: f64| format!("{v:.1}%");
-    stats(ui, p, &[
-        (format!("{:.1}", m.wpm), "WPM"),
-        (pct(m.accuracy), "accuracy"),
-        (format!("{:.1}", m.raw_wpm), "raw WPM"),
-        (optional(m.consistency, "%"), "consistency"),
-        (duration(m.duration_s), "duration"),
-        (m.longest_streak.to_string(), "longest streak, characters"),
-        (optional(m.burst_wpm, ""), "best 5 s, raw WPM"),
-    ]);
+    stats(
+        ui,
+        p,
+        &[
+            (format!("{:.1}", m.wpm), "WPM"),
+            (pct(m.accuracy), "accuracy"),
+            (format!("{:.1}", m.raw_wpm), "raw WPM"),
+            (optional(m.consistency, "%"), "consistency"),
+            (duration(m.duration_s), "duration"),
+            (m.longest_streak.to_string(), "longest streak, characters"),
+            (optional(m.burst_wpm, ""), "best 5 s, raw WPM"),
+        ],
+    );
     ui.add_space(6.0);
     ui.collapsing("All measurements", |ui| {
-        stats(ui, p, &[
-            (format!("{:.0}", m.cpm), "characters per minute"),
-            (format!("{:.0}", m.correct_cpm), "correct per minute"),
-            (pct(m.final_accuracy), "final text accuracy"),
-            (pct(m.first_attempt_accuracy), "first-attempt accuracy"),
-            (pct(m.correction_rate), "errors corrected"),
-            (pct(m.uncorrected_rate), "text left wrong"),
-            (format!("{:.1}", m.error_frequency), "errors per 100 keys"),
-            (m.attempts.to_string(), "characters typed"),
-            (m.incorrect_attempts.to_string(), "incorrect"),
-            (m.substitutions.to_string(), "substitutions"),
-            (m.omissions.to_string(), "omissions"),
-            (m.extras.to_string(), "extra characters"),
-            (m.space_errors.to_string(), "space errors"),
-            (m.backspaces.to_string(), "backspaces"),
-            (optional(m.reaction_ms, " ms"), "mean word start"),
-            (optional(m.mean_interval_ms, " ms"), "mean interval"),
-            (optional(m.median_interval_ms, " ms"), "median interval"),
-            (optional(m.speed_variation, "%"), "interval variation"),
-            (m.fatigue_speed.map_or("–".into(), |v| format!("{v:+.1}%")), "speed change, late vs early"),
-            (m.fatigue_accuracy.map_or("–".into(), |v| format!("{v:+.1}")), "accuracy change, points"),
-        ]);
+        stats(
+            ui,
+            p,
+            &[
+                (format!("{:.0}", m.cpm), "characters per minute"),
+                (format!("{:.0}", m.correct_cpm), "correct per minute"),
+                (pct(m.final_accuracy), "final text accuracy"),
+                (pct(m.first_attempt_accuracy), "first-attempt accuracy"),
+                (pct(m.correction_rate), "errors corrected"),
+                (pct(m.uncorrected_rate), "text left wrong"),
+                (format!("{:.1}", m.error_frequency), "errors per 100 keys"),
+                (m.attempts.to_string(), "characters typed"),
+                (m.incorrect_attempts.to_string(), "incorrect"),
+                (m.substitutions.to_string(), "substitutions"),
+                (m.omissions.to_string(), "omissions"),
+                (m.extras.to_string(), "extra characters"),
+                (m.space_errors.to_string(), "space errors"),
+                (m.backspaces.to_string(), "backspaces"),
+                (optional(m.reaction_ms, " ms"), "mean word start"),
+                (optional(m.mean_interval_ms, " ms"), "mean interval"),
+                (optional(m.median_interval_ms, " ms"), "median interval"),
+                (optional(m.speed_variation, "%"), "interval variation"),
+                (
+                    m.fatigue_speed.map_or("–".into(), |v| format!("{v:+.1}%")),
+                    "speed change, late vs early",
+                ),
+                (
+                    m.fatigue_accuracy.map_or("–".into(), |v| format!("{v:+.1}")),
+                    "accuracy change, points",
+                ),
+            ],
+        );
     });
 
     if d.series.len() > 1 {
@@ -119,7 +135,11 @@ pub fn report(ui: &mut Ui, p: &Palette, s: &Summary, d: &Detail, data: &Snapshot
             d.series.iter().map(|x| [f64::from(x.t), f64::from(f(x))]).collect::<Vec<_>>()
         };
         let events = || {
-            d.series.iter().filter(|x| x.errors > 0).map(|x| (f64::from(x.t), u32::from(x.errors))).collect()
+            d.series
+                .iter()
+                .filter(|x| x.errors > 0)
+                .map(|x| (f64::from(x.t), u32::from(x.errors)))
+                .collect()
         };
         let every = sample_interval(m.duration_s);
         section(ui, "Speed");
@@ -136,89 +156,119 @@ pub fn report(ui: &mut Ui, p: &Palette, s: &Summary, d: &Detail, data: &Snapshot
             y_range: None,
         }
         .show(ui, p);
-        columns(ui, [
-            &mut |ui| {
-                LineChart {
-                    title: "Accuracy so far",
-                    unit: "percent",
-                    series: vec![Series { name: "Accuracy", points: line(|x| x.acc), color: p.series[0] }],
-                    events: vec![],
-                    x_label: &seconds,
-                    height: 140.0,
-                    y_range: None,
-                }
-                .show(ui, p);
-            },
-            &mut |ui| {
-                let values: Vec<(String, f64)> = d
-                    .histogram
-                    .iter()
-                    .enumerate()
-                    .map(|(i, n)| (format!("{} ms", i * 25), f64::from(*n)))
-                    .collect();
-                bars(ui, p, "Time between keys", "keystrokes per 25 ms step", &values, 5, 140.0);
-            },
-        ]);
+        columns(
+            ui,
+            [
+                &mut |ui| {
+                    LineChart {
+                        title: "Accuracy so far",
+                        unit: "percent",
+                        series: vec![Series {
+                            name: "Accuracy",
+                            points: line(|x| x.acc),
+                            color: p.series[0],
+                        }],
+                        events: vec![],
+                        x_label: &seconds,
+                        height: 140.0,
+                        y_range: None,
+                    }
+                    .show(ui, p);
+                },
+                &mut |ui| {
+                    let values: Vec<(String, f64)> = d
+                        .histogram
+                        .iter()
+                        .enumerate()
+                        .map(|(i, n)| (format!("{} ms", i * 25), f64::from(*n)))
+                        .collect();
+                    bars(
+                        ui,
+                        p,
+                        "Time between keys",
+                        "keystrokes per 25 ms step",
+                        &values,
+                        5,
+                        140.0,
+                    );
+                },
+            ],
+        );
     }
 
-    columns(ui, [
-        &mut |ui| {
-            section(ui, "Most errors");
-            let list = weakest(&d.stats.chars, 5);
-            if list.is_empty() {
-                muted(ui, p, "No errors in this session.");
-            }
-            for (t, d) in list {
-                let wrong = d.attempts - d.correct;
-                ui.label(format!("{}   {wrong} of {} wrong", show_token(t), d.attempts));
-            }
-            section(ui, "Common mistakes");
-            let mut found: Vec<(Pattern, u32)> =
-                d.stats.patterns.iter().filter_map(|(id, n)| Some((Pattern::from_id(id)?, *n))).collect();
-            found.sort_by_key(|f| std::cmp::Reverse(f.1));
-            if found.is_empty() {
-                muted(ui, p, "None.");
-            }
-            for (pattern, n) in found.into_iter().take(4) {
-                ui.label(format!("{}   {n}×", pattern.label())).on_hover_text(pattern.advice());
-            }
-        },
-        &mut |ui| {
-            section(ui, "Slowest combinations");
-            let list = slowest(&d.stats.bigrams, 6);
-            if list.is_empty() {
-                muted(ui, p, "Not enough repeated combinations to compare.");
-            }
-            for (t, ms) in list {
-                ui.label(format!("{t}   {ms:.0} ms"));
-            }
-            section(ui, "Compared with your average");
-            let key = s.config.key();
-            let others = data.sessions.iter().filter(|o| {
-                o.config.key() == key && o.started_at < s.started_at && o.layout == s.layout
-            });
-            match average(others.take(10)) {
-                Some(a) => {
-                    ui.label(format!("{:+.1} WPM", s.wpm - a.wpm));
-                    ui.label(format!("{:+.1} points of accuracy", s.accuracy - a.accuracy));
-                    muted(ui, p, format!("Last {} comparable sessions before this one", a.sessions));
+    columns(
+        ui,
+        [
+            &mut |ui| {
+                section(ui, "Most errors");
+                let list = weakest(&d.stats.chars, 5);
+                if list.is_empty() {
+                    muted(ui, p, "No errors in this session.");
                 }
-                None => {
-                    muted(ui, p, "No earlier session with the same settings.");
+                for (t, d) in list {
+                    let wrong = d.attempts - d.correct;
+                    ui.label(format!("{}   {wrong} of {} wrong", show_token(t), d.attempts));
                 }
-            }
-        },
-    ]);
+                section(ui, "Common mistakes");
+                let mut found: Vec<(Pattern, u32)> = d
+                    .stats
+                    .patterns
+                    .iter()
+                    .filter_map(|(id, n)| Some((Pattern::from_id(id)?, *n)))
+                    .collect();
+                found.sort_by_key(|f| std::cmp::Reverse(f.1));
+                if found.is_empty() {
+                    muted(ui, p, "None.");
+                }
+                for (pattern, n) in found.into_iter().take(4) {
+                    ui.label(format!("{}   {n}×", pattern.label())).on_hover_text(pattern.advice());
+                }
+            },
+            &mut |ui| {
+                section(ui, "Slowest combinations");
+                let list = slowest(&d.stats.bigrams, 6);
+                if list.is_empty() {
+                    muted(ui, p, "Not enough repeated combinations to compare.");
+                }
+                for (t, ms) in list {
+                    ui.label(format!("{t}   {ms:.0} ms"));
+                }
+                section(ui, "Compared with your average");
+                let key = s.config.key();
+                let others = data.sessions.iter().filter(|o| {
+                    o.config.key() == key && o.started_at < s.started_at && o.layout == s.layout
+                });
+                match average(others.take(10)) {
+                    Some(a) => {
+                        ui.label(format!("{:+.1} WPM", s.wpm - a.wpm));
+                        ui.label(format!("{:+.1} points of accuracy", s.accuracy - a.accuracy));
+                        muted(
+                            ui,
+                            p,
+                            format!("Last {} comparable sessions before this one", a.sessions),
+                        );
+                    }
+                    None => {
+                        muted(ui, p, "No earlier session with the same settings.");
+                    }
+                }
+            },
+        ],
+    );
 }
 
 pub fn export_session(app: &App, s: &Summary, d: &Detail) {
-    let Some(path) = save_dialog("Session", "json", &format!("session-{}.json", crate::db::local_day(s.started_at)))
-    else {
+    let Some(path) = save_dialog(
+        "Session",
+        "json",
+        &format!("session-{}.json", crate::db::local_day(s.started_at)),
+    ) else {
         return;
     };
     let value = serde_json::json!({ "summary": s, "detail": d });
     app.job(move |_, out| {
-        std::fs::write(&path, format!("{value:#}")).map_err(|e| crate::db::DbError::Invalid(e.to_string()))?;
+        std::fs::write(&path, format!("{value:#}"))
+            .map_err(|e| crate::db::DbError::Invalid(e.to_string()))?;
         out.send(super::app::Msg::Notice(format!("Session saved to {}", path.display())));
         Ok(())
     });
@@ -226,7 +276,8 @@ pub fn export_session(app: &App, s: &Summary, d: &Detail) {
 
 /// Keys and combinations of a session worth practising next.
 pub fn to_practise(d: &Detail) -> Vec<String> {
-    let mut tokens: Vec<String> = weakest(&d.stats.chars, 4).iter().map(|t| t.0.to_owned()).collect();
+    let mut tokens: Vec<String> =
+        weakest(&d.stats.chars, 4).iter().map(|t| t.0.to_owned()).collect();
     tokens.extend(weakest(&d.stats.bigrams, 2).iter().map(|t| t.0.to_owned()));
     if tokens.is_empty() {
         tokens.extend(slowest(&d.stats.bigrams, 4).iter().map(|t| t.0.to_owned()));
@@ -268,8 +319,11 @@ impl App {
         }
         if c.min_accuracy > 0 {
             let ok = s.accuracy >= f64::from(c.min_accuracy);
-            let (text, color) =
-                if ok { ("Accuracy goal reached", p.accent) } else { ("Accuracy goal missed", p.incorrect) };
+            let (text, color) = if ok {
+                ("Accuracy goal reached", p.accent)
+            } else {
+                ("Accuracy goal missed", p.incorrect)
+            };
             note(ui, format!("{text} ({}%)", c.min_accuracy), color);
         }
         ui.add_space(8.0);

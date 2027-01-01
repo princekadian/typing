@@ -134,8 +134,10 @@ impl Repository {
 
     pub fn create_profile(&self, name: &str) -> Result<i64> {
         let name = self.free_name(name, None)?;
-        self.conn
-            .execute("INSERT INTO profiles (name, created_at) VALUES (?1, ?2)", (name, unix_now()))?;
+        self.conn.execute(
+            "INSERT INTO profiles (name, created_at) VALUES (?1, ?2)",
+            (name, unix_now()),
+        )?;
         Ok(self.conn.last_insert_rowid())
     }
 
@@ -169,7 +171,12 @@ impl Repository {
     // Sessions
 
     /// Stores a session and updates every aggregate in one transaction. Ignores `summary.id`.
-    pub fn save_session(&mut self, profile: i64, summary: &Summary, detail: &Detail) -> Result<i64> {
+    pub fn save_session(
+        &mut self,
+        profile: i64,
+        summary: &Summary,
+        detail: &Detail,
+    ) -> Result<i64> {
         let tx = self.conn.transaction()?;
         let id = insert_session(&tx, profile, summary, detail)?;
         fold_session(&tx, profile, id, summary, &detail.stats)?;
@@ -303,9 +310,9 @@ impl Repository {
                 map.insert(r.get(0)?, json(r, 1)?);
             }
         }
-        let mut q = self
-            .conn
-            .prepare_cached("SELECT expected, typed, count FROM confusions WHERE profile_id = ?1")?;
+        let mut q = self.conn.prepare_cached(
+            "SELECT expected, typed, count FROM confusions WHERE profile_id = ?1",
+        )?;
         let mut rows = q.query([profile])?;
         while let Some(r) = rows.next()? {
             t.confusions.insert((r.get(0)?, r.get(1)?), r.get(2)?);
@@ -385,12 +392,7 @@ impl Repository {
              ORDER BY collection, name, id",
         )?;
         let rows = q.query_map([profile], |r| {
-            Ok(Exercise {
-                id: r.get(0)?,
-                collection: r.get(1)?,
-                name: r.get(2)?,
-                text: r.get(3)?,
-            })
+            Ok(Exercise { id: r.get(0)?, collection: r.get(1)?, name: r.get(2)?, text: r.get(3)? })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -547,8 +549,7 @@ fn fold_session(
             table(kind)
         ))?;
         for (token, delta) in stats.map(kind) {
-            let json: Option<String> =
-                read.query_row((profile, token), |r| r.get(0)).optional()?;
+            let json: Option<String> = read.query_row((profile, token), |r| r.get(0)).optional()?;
             let mut a: Aggregate = match json {
                 Some(json) => serde_json::from_str(&json)?,
                 None => Aggregate::default(),
@@ -633,7 +634,8 @@ pub(super) fn rebuild(tx: &Transaction<'_>, profile: i64) -> Result<()> {
          WHERE s.profile_id = ?1 ORDER BY s.started_at, s.id",
     )?;
     let mut rows = q.query([profile])?;
-    let mut days: std::collections::BTreeMap<String, (f64, u32)> = std::collections::BTreeMap::new();
+    let mut days: std::collections::BTreeMap<String, (f64, u32)> =
+        std::collections::BTreeMap::new();
     let mut records: std::collections::BTreeMap<String, Record> = std::collections::BTreeMap::new();
     while let Some(r) = rows.next()? {
         let at: i64 = r.get(1)?;

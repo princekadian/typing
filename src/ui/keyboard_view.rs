@@ -1,6 +1,8 @@
 //! Draws a keyboard. Used for heatmaps, the live view and the finger editor.
 
-use eframe::egui::{Align2, Color32, FontId, Rect, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
+use eframe::egui::{
+    Align2, Color32, FontId, Rect, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2,
+};
 
 use super::theme::Palette;
 use crate::keyboard::{ISO_KEY, Keyboard, SPACE};
@@ -64,7 +66,13 @@ pub fn show(
         painter.text(at, Align2::CENTER_CENTER, label, FontId::proportional(unit * 0.32), ink);
         if (i < SPACE || i == ISO_KEY) && !key.base.is_alphabetic() && small {
             let corner = rect.right_top() + vec2(-unit * 0.1, unit * 0.06);
-            painter.text(corner, Align2::RIGHT_TOP, key.shift, FontId::proportional(unit * 0.22), ink);
+            painter.text(
+                corner,
+                Align2::RIGHT_TOP,
+                key.shift,
+                FontId::proportional(unit * 0.22),
+                ink,
+            );
         }
         if !small {
             painter.text(

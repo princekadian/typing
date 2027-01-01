@@ -156,14 +156,22 @@ impl App {
                 toggle(ui, "Animations", &mut s.animations);
                 toggle(ui, "Reduced motion", &mut s.reduced_motion);
                 toggle(ui, "Low power mode", &mut s.low_power);
-                muted(ui, &p, "Low power turns animations off and updates the live numbers once a second.");
+                muted(
+                    ui,
+                    &p,
+                    "Low power turns animations off and updates the live numbers once a second.",
+                );
                 row(ui, "Animation frame rate", |ui| {
                     choose(ui, "fps", &mut s.fps_limit, &[0, 30, 60, 90, 120, 144, 240], |f| {
                         if *f == 0 { "Display rate".into() } else { format!("{f} per second") }
                     })
                 });
                 toggle(ui, "Vertical sync", &mut s.vsync);
-                muted(ui, &p, "Vertical sync takes effect at the next start. Turning it off lowers the delay and may cause tearing.");
+                muted(
+                    ui,
+                    &p,
+                    "Vertical sync takes effect at the next start. Turning it off lowers the delay and may cause tearing.",
+                );
                 toggle(ui, "Update while in the background", &mut s.background_updates);
             }
             Tab::Data => self.data_settings(ui),
@@ -249,8 +257,9 @@ impl App {
                     }
                 });
                 if ui.button("Font file…").clicked()
-                    && let Some(path) =
-                        rfd::FileDialog::new().add_filter("Fonts", &["ttf", "otf", "ttc"]).pick_file()
+                    && let Some(path) = rfd::FileDialog::new()
+                        .add_filter("Fonts", &["ttf", "otf", "ttc"])
+                        .pick_file()
                 {
                     a.font = path.to_string_lossy().into_owned();
                 }
@@ -258,21 +267,35 @@ impl App {
         });
         row(ui, "Size", |ui| ui.add(Slider::new(&mut a.font_size, 12.0..=72.0).step_by(1.0)));
         row(ui, "Weight", |ui| ui.add(Slider::new(&mut a.font_weight, 300..=700).step_by(100.0)));
-        muted(ui, &p, "The weight needs a variable font such as Cascadia Mono, or a system font with a bold style from 600.");
-        row(ui, "Letter spacing", |ui| ui.add(Slider::new(&mut a.letter_spacing, 0.0..=10.0).step_by(0.5)));
-        row(ui, "Line spacing", |ui| ui.add(Slider::new(&mut a.line_spacing, 1.0..=3.0).step_by(0.1)));
+        muted(
+            ui,
+            &p,
+            "The weight needs a variable font such as Cascadia Mono, or a system font with a bold style from 600.",
+        );
+        row(ui, "Letter spacing", |ui| {
+            ui.add(Slider::new(&mut a.letter_spacing, 0.0..=10.0).step_by(0.5))
+        });
+        row(ui, "Line spacing", |ui| {
+            ui.add(Slider::new(&mut a.line_spacing, 1.0..=3.0).step_by(0.1))
+        });
         row(ui, "Text width", |ui| {
             ui.add(Slider::new(&mut a.text_width, 20..=140).suffix(" characters"))
         });
-        row(ui, "Position", |ui| choose(ui, "align", &mut a.align, TextAlign::ALL, |t| t.label().into()));
+        row(ui, "Position", |ui| {
+            choose(ui, "align", &mut a.align, TextAlign::ALL, |t| t.label().into())
+        });
 
         section(ui, "Cursor");
         let c = &mut self.settings.cursor;
-        row(ui, "Style", |ui| choose(ui, "cursor", &mut c.style, CursorStyle::ALL, |s| s.label().into()));
+        row(ui, "Style", |ui| {
+            choose(ui, "cursor", &mut c.style, CursorStyle::ALL, |s| s.label().into())
+        });
         toggle(ui, "Smooth movement", &mut c.smooth);
         toggle(ui, "Blink while waiting", &mut c.blink);
         if c.blink {
-            row(ui, "Blink interval", |ui| ui.add(Slider::new(&mut c.blink_ms, 100..=2000).suffix(" ms")));
+            row(ui, "Blink interval", |ui| {
+                ui.add(Slider::new(&mut c.blink_ms, 100..=2000).suffix(" ms"))
+            });
         }
 
         section(ui, "Window");
@@ -312,9 +335,11 @@ impl App {
         toggle(ui, "Stop on error", &mut t.stop_on_error);
         toggle(ui, "Space skips the rest of a word", &mut t.space_skips_word);
         row(ui, "Extra characters", |ui| {
-            choose(ui, "extras", &mut t.extras, &[ExtraMode::Insert, ExtraMode::Substitute], |e| match e {
-                ExtraMode::Insert => "Show beside the word".into(),
-                ExtraMode::Substitute => "Count as a wrong space".into(),
+            choose(ui, "extras", &mut t.extras, &[ExtraMode::Insert, ExtraMode::Substitute], |e| {
+                match e {
+                    ExtraMode::Insert => "Show beside the word".into(),
+                    ExtraMode::Substitute => "Count as a wrong space".into(),
+                }
             })
         });
         toggle(ui, "Ignore held keys", &mut t.ignore_repeat);
@@ -327,14 +352,18 @@ impl App {
         section(ui, "Text");
         toggle(ui, "Keep words together", &mut t.wrap_words);
         row(ui, "Visible lines", |ui| ui.add(Slider::new(&mut t.visible_lines, 1..=20)));
-        row(ui, "Scrolling", |ui| choose(ui, "scroll", &mut t.scroll, ScrollMode::ALL, |s| s.label().into()));
+        row(ui, "Scrolling", |ui| {
+            choose(ui, "scroll", &mut t.scroll, ScrollMode::ALL, |s| s.label().into())
+        });
 
         section(ui, "Start and end");
         toggle(ui, "Clock starts with the first key", &mut t.start_on_input);
         row(ui, "Countdown", |ui| {
-            ui.add(Slider::new(&mut t.countdown, 0..=10).suffix(" s").custom_formatter(|v, _| {
-                if v == 0.0 { "Off".into() } else { format!("{v:.0}") }
-            }))
+            ui.add(
+                Slider::new(&mut t.countdown, 0..=10).suffix(" s").custom_formatter(|v, _| {
+                    if v == 0.0 { "Off".into() } else { format!("{v:.0}") }
+                }),
+            )
         });
         row(ui, "When the window loses focus", |ui| {
             choose(ui, "focus", &mut t.focus_loss, FocusLoss::ALL, |f| f.label().into())
@@ -348,12 +377,22 @@ impl App {
         let layouts: Vec<String> = self.settings.layouts().into_iter().map(|l| l.name).collect();
         let t = &mut self.settings.training;
         section(ui, "Goals");
-        row(ui, "Target speed", |ui| ui.add(Slider::new(&mut t.target_wpm, 10..=300).suffix(" WPM")));
-        row(ui, "Target accuracy", |ui| ui.add(Slider::new(&mut t.target_accuracy, 80..=100).suffix("%")));
-        row(ui, "Daily goal", |ui| ui.add(DragValue::new(&mut t.daily_minutes).range(1..=240).suffix(" min")));
+        row(ui, "Target speed", |ui| {
+            ui.add(Slider::new(&mut t.target_wpm, 10..=300).suffix(" WPM"))
+        });
+        row(ui, "Target accuracy", |ui| {
+            ui.add(Slider::new(&mut t.target_accuracy, 80..=100).suffix("%"))
+        });
+        row(ui, "Daily goal", |ui| {
+            ui.add(DragValue::new(&mut t.daily_minutes).range(1..=240).suffix(" min"))
+        });
         section(ui, "Material");
-        row(ui, "Language", |ui| choose(ui, "train lang", &mut t.language, &Language::ALL, |l| l.label().into()));
-        row(ui, "Keyboard layout", |ui| choose(ui, "train layout", &mut t.layout, &layouts, Clone::clone));
+        row(ui, "Language", |ui| {
+            choose(ui, "train lang", &mut t.language, &Language::ALL, |l| l.label().into())
+        });
+        row(ui, "Keyboard layout", |ui| {
+            choose(ui, "train layout", &mut t.layout, &layouts, Clone::clone)
+        });
         row(ui, "Adaptive focus", |ui| {
             choose(ui, "train mix", &mut t.intensity, Intensity::ALL, |i| i.label().into())
         });
@@ -367,7 +406,9 @@ impl App {
             ui.add(Slider::new(&mut w.sensitivity, 0.5..=2.0).step_by(0.1))
                 .on_hover_text("Higher values flag smaller problems")
         });
-        row(ui, "Attempts needed", |ui| ui.add(Slider::new(&mut w.min_samples, 5..=500).logarithmic(true)));
+        row(ui, "Attempts needed", |ui| {
+            ui.add(Slider::new(&mut w.min_samples, 5..=500).logarithmic(true))
+        });
         row(ui, "Weight of old sessions", |ui| {
             ui.add(Slider::new(&mut w.history_weight, 0.0..=1.0).step_by(0.05))
         });
@@ -385,7 +426,11 @@ impl App {
         row(ui, "Keyboard layout", |ui| {
             choose(ui, "kb layout", &mut self.settings.training.layout, &names, Clone::clone)
         });
-        muted(ui, &p, "This must match the layout set in the operating system. It does not change what your keys type.");
+        muted(
+            ui,
+            &p,
+            "This must match the layout set in the operating system. It does not change what your keys type.",
+        );
         row(ui, "Shape", |ui| {
             let shapes = [Geometry::Staggered, Geometry::Ortholinear];
             choose(ui, "geometry", &mut self.settings.keyboard.geometry, &shapes, |g| match g {
@@ -413,11 +458,17 @@ impl App {
         if let Some(draft) = &mut self.settings_page.layout {
             section(ui, "Edit layout");
             row(ui, "Name", |ui| ui.add(TextEdit::singleline(&mut draft.name).char_limit(40)));
-            for (i, name) in ["Number row", "Top row", "Home row", "Bottom row"].iter().enumerate() {
+            for (i, name) in ["Number row", "Top row", "Home row", "Bottom row"].iter().enumerate()
+            {
                 row(ui, name, |ui| {
                     ui.horizontal(|ui| {
                         for s in [&mut draft.base[i], &mut draft.shift[i]] {
-                            ui.add(TextEdit::singleline(s).code_editor().desired_width(150.0).char_limit(20));
+                            ui.add(
+                                TextEdit::singleline(s)
+                                    .code_editor()
+                                    .desired_width(150.0)
+                                    .char_limit(20),
+                            );
                         }
                     });
                 });
@@ -425,7 +476,11 @@ impl App {
             row(ui, "Extra ISO key", |ui| {
                 ui.add(TextEdit::singleline(&mut draft.iso).desired_width(60.0).char_limit(4))
             });
-            muted(ui, &p, "Left: without Shift. Right: with Shift. Rows have 13, 13, 11 and 10 keys.");
+            muted(
+                ui,
+                &p,
+                "Left: without Shift. Right: with Shift. Rows have 13, 13, 11 and 10 keys.",
+            );
             if let Some(e) = &draft.error {
                 ui.label(RichText::new(format!("Not saved: {e}.")).color(p.incorrect));
             }
@@ -451,7 +506,11 @@ impl App {
         }
 
         section(ui, "Fingers");
-        muted(ui, &p, "Choose a finger, then click the keys it types. The finger statistics follow this assignment.");
+        muted(
+            ui,
+            &p,
+            "Choose a finger, then click the keys it types. The finger statistics follow this assignment.",
+        );
         ui.horizontal_wrapped(|ui| {
             for (i, name) in FINGER_NAMES.iter().enumerate() {
                 ui.selectable_value(&mut self.settings_page.finger, i as u8, *name);
@@ -464,7 +523,8 @@ impl App {
             let fill: Color32 = mix(p.background, p.accent, if f == finger { 0.6 } else { 0.08 });
             // Initials, so the assignment is readable without color.
             let name = FINGER_NAMES.get(usize::from(f)).unwrap_or(&"");
-            let caption = name.split(' ').filter_map(|w| w.get(..1)).collect::<String>().to_uppercase();
+            let caption =
+                name.split(' ').filter_map(|w| w.get(..1)).collect::<String>().to_uppercase();
             KeyPaint { fill: Some(fill), caption, outline: false }
         });
         if let Some(i) = clicked {
@@ -509,7 +569,11 @@ impl App {
             }
         });
         ui.add_space(8.0);
-        muted(ui, &p, "Tab alone starts a two-key shortcut, such as Tab then Enter. Keys that type text need Ctrl or Alt.");
+        muted(
+            ui,
+            &p,
+            "Tab alone starts a two-key shortcut, such as Tab then Enter. Keys that type text need Ctrl or Alt.",
+        );
         if ui.button("Reset shortcuts").clicked() {
             self.settings.shortcuts = Shortcuts::default();
             self.settings_page.shortcut_error = None;
@@ -527,7 +591,9 @@ impl App {
             keys
         });
         for e in events {
-            let Event::Key { key, pressed: true, repeat: false, modifiers: m, .. } = e else { continue };
+            let Event::Key { key, pressed: true, repeat: false, modifiers: m, .. } = e else {
+                continue;
+            };
             let chord = Chord { ctrl: m.command, shift: m.shift, alt: m.alt, key };
             if first.is_none() && key == Key::Tab && !m.any() {
                 self.settings_page.capture = Some((action, Some(chord)));
@@ -585,8 +651,13 @@ impl App {
         }
         ui.horizontal(|ui| {
             let name = &mut self.settings_page.new_profile;
-            ui.add(TextEdit::singleline(name).hint_text("Name").char_limit(40).desired_width(180.0));
-            if ui.add_enabled(!name.trim().is_empty(), egui::Button::new("Create profile")).clicked() {
+            ui.add(
+                TextEdit::singleline(name).hint_text("Name").char_limit(40).desired_width(180.0),
+            );
+            if ui
+                .add_enabled(!name.trim().is_empty(), egui::Button::new("Create profile"))
+                .clicked()
+            {
                 let name = std::mem::take(name).trim().to_owned();
                 self.job(move |repo, out| {
                     out.send(Msg::Switch(repo.create_profile(&name)?, None));
@@ -610,7 +681,11 @@ impl App {
                 self.export_statistics();
             }
         });
-        muted(ui, &p, "A backup holds history, texts and settings. It is imported as a new profile and never overwrites one.");
+        muted(
+            ui,
+            &p,
+            "A backup holds history, texts and settings. It is imported as a new profile and never overwrites one.",
+        );
         ui.horizontal_wrapped(|ui| {
             if ui.button("Export settings…").clicked()
                 && let Some(path) = save_dialog("Settings", "toml", "keywright-settings.toml")
@@ -621,10 +696,12 @@ impl App {
                 }
             }
             if ui.button("Import settings…").clicked()
-                && let Some(path) = rfd::FileDialog::new().add_filter("Settings", &["toml"]).pick_file()
+                && let Some(path) =
+                    rfd::FileDialog::new().add_filter("Settings", &["toml"]).pick_file()
             {
                 let read = std::fs::read_to_string(&path).map_err(|e| e.to_string());
-                match read.and_then(|t| Settings::from_toml(&t).map_err(|e| e.message().to_owned())) {
+                match read.and_then(|t| Settings::from_toml(&t).map_err(|e| e.message().to_owned()))
+                {
                     Ok(s) => {
                         self.settings = s;
                         self.notify("Settings imported.", false);
@@ -656,9 +733,20 @@ impl App {
         });
         toggle(ui, "Achievements", &mut self.settings.data.achievements);
         if self.settings.data.achievements {
-            toggle(ui, "Show a note for new achievements", &mut self.settings.data.achievement_notices);
+            toggle(
+                ui,
+                "Show a note for new achievements",
+                &mut self.settings.data.achievement_notices,
+            );
         }
-        muted(ui, &p, format!("Files are in {}", self.paths.database().parent().unwrap_or(&self.paths.database()).display()));
+        muted(
+            ui,
+            &p,
+            format!(
+                "Files are in {}",
+                self.paths.database().parent().unwrap_or(&self.paths.database()).display()
+            ),
+        );
 
         section(ui, "Reset");
         ui.horizontal(|ui| {
@@ -670,7 +758,14 @@ impl App {
             }
         });
         section(ui, "About");
-        muted(ui, &p, format!("Keywright {}. MIT license. No network access, no telemetry.", env!("CARGO_PKG_VERSION")));
+        muted(
+            ui,
+            &p,
+            format!(
+                "Keywright {}. MIT license. No network access, no telemetry.",
+                env!("CARGO_PKG_VERSION")
+            ),
+        );
     }
 }
 

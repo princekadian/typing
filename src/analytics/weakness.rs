@@ -224,15 +224,13 @@ pub fn rank(map: &AggregateMap, p: &WeaknessParams) -> Vec<Assessment> {
 /// When the errors of a weak character sit mostly in one combination, returns that combination
 /// and its share of the errors.
 pub fn isolated_to(token: &str, bigrams: &AggregateMap, min_samples: u32) -> Option<(String, f64)> {
-    let ending: Vec<_> = bigrams
-        .iter()
-        .filter(|(b, _)| b.ends_with(token) && b.len() > token.len())
-        .collect();
+    let ending: Vec<_> =
+        bigrams.iter().filter(|(b, _)| b.ends_with(token) && b.len() > token.len()).collect();
     let errors: f64 = ending.iter().map(|(_, a)| a.errors()).sum();
     let attempts: f64 = ending.iter().map(|(_, a)| a.attempts).sum();
-    let (name, worst) = ending.iter().max_by(|a, b| {
-        a.1.errors().total_cmp(&b.1.errors()).then_with(|| b.0.cmp(a.0))
-    })?;
+    let (name, worst) = ending
+        .iter()
+        .max_by(|a, b| a.1.errors().total_cmp(&b.1.errors()).then_with(|| b.0.cmp(a.0)))?;
     if errors < 5.0 || worst.attempts < f64::from(min_samples) / 2.0 || ending.len() < 2 {
         return None;
     }
@@ -321,22 +319,34 @@ mod tests {
     fn improvement_turns_weak_into_mastered() {
         let mut a = agg(300, 60, 150);
         for i in 2..12 {
-            a.apply(&Delta { attempts: 100, correct: 99, intervals: vec![120; 99], ..Default::default() }, i);
+            a.apply(
+                &Delta {
+                    attempts: 100,
+                    correct: 99,
+                    intervals: vec![120; 99],
+                    ..Default::default()
+                },
+                i,
+            );
         }
         assert_eq!(get(&map(&[("p", a)]), "p").class, Class::Mastered);
     }
 
     #[test]
     fn scores_are_finite_for_empty_data() {
-        let a = assess("x", &Aggregate::default(), &Baseline::default(), &WeaknessParams::default());
+        let a =
+            assess("x", &Aggregate::default(), &Baseline::default(), &WeaknessParams::default());
         assert!(a.score.is_finite() && a.class == Class::InsufficientData);
         assert!(rank(&AggregateMap::new(), &WeaknessParams::default()).is_empty());
     }
 
     #[test]
     fn errors_can_be_isolated_to_one_combination() {
-        let m: AggregateMap = [("io", agg(100, 20, 120)), ("to", agg(200, 2, 120)), ("no", agg(200, 2, 120))]
-            .into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+        let m: AggregateMap =
+            [("io", agg(100, 20, 120)), ("to", agg(200, 2, 120)), ("no", agg(200, 2, 120))]
+                .into_iter()
+                .map(|(k, v)| (k.to_owned(), v))
+                .collect();
         let (name, share) = isolated_to("o", &m, 20).unwrap();
         assert_eq!(name, "io");
         assert!(share > 0.8);

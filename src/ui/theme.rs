@@ -88,14 +88,18 @@ impl Palette {
 
     /// Black or white, whichever is easier to read on `fill`.
     pub fn on(fill: Color32) -> Color32 {
-        let luma = 0.299 * f32::from(fill.r()) + 0.587 * f32::from(fill.g()) + 0.114 * f32::from(fill.b());
+        let luma =
+            0.299 * f32::from(fill.r()) + 0.587 * f32::from(fill.g()) + 0.114 * f32::from(fill.b());
         if luma > 140.0 { Color32::from_rgb(16, 18, 20) } else { Color32::WHITE }
     }
 }
 
 pub fn apply(ctx: &egui::Context, p: &Palette, animations: bool, scale: f32) {
     let theme = if p.dark { EguiTheme::Dark } else { EguiTheme::Light };
-    let mut style = Style { visuals: if p.dark { Visuals::dark() } else { Visuals::light() }, ..Style::default() };
+    let mut style = Style {
+        visuals: if p.dark { Visuals::dark() } else { Visuals::light() },
+        ..Style::default()
+    };
     for (name, size) in [
         (TextStyle::Small, 12.0),
         (TextStyle::Body, 14.0),
@@ -120,7 +124,8 @@ pub fn apply(ctx: &egui::Context, p: &Palette, animations: bool, scale: f32) {
     v.panel_fill = p.background;
     v.window_fill = p.panel;
     v.window_stroke = Stroke::new(1.0, p.line);
-    v.extreme_bg_color = mix(p.background, if p.dark { Color32::BLACK } else { Color32::WHITE }, 0.35);
+    v.extreme_bg_color =
+        mix(p.background, if p.dark { Color32::BLACK } else { Color32::WHITE }, 0.35);
     v.faint_bg_color = mix(p.background, p.text, 0.03);
     v.hyperlink_color = p.accent;
     v.weak_text_color = Some(p.muted);
@@ -171,8 +176,16 @@ const SYSTEM_FONTS: &[SystemFont] = &[
     font("Calibri", "calibri.ttf", Some("calibrib.ttf")),
     font("Verdana", "verdana.ttf", Some("verdanab.ttf")),
     font("Georgia", "georgia.ttf", Some("georgiab.ttf")),
-    font("DejaVu Sans Mono", "truetype/dejavu/DejaVuSansMono.ttf", Some("truetype/dejavu/DejaVuSansMono-Bold.ttf")),
-    font("Liberation Mono", "truetype/liberation/LiberationMono-Regular.ttf", Some("truetype/liberation/LiberationMono-Bold.ttf")),
+    font(
+        "DejaVu Sans Mono",
+        "truetype/dejavu/DejaVuSansMono.ttf",
+        Some("truetype/dejavu/DejaVuSansMono-Bold.ttf"),
+    ),
+    font(
+        "Liberation Mono",
+        "truetype/liberation/LiberationMono-Regular.ttf",
+        Some("truetype/liberation/LiberationMono-Bold.ttf"),
+    ),
     font("Andale Mono", "Supplemental/Andale Mono.ttf", None),
 ];
 
@@ -197,7 +210,8 @@ pub fn load_fonts(ctx: &egui::Context, a: &Appearance) -> Option<String> {
     let mut defs = FontDefinitions::default();
     let dir = font_dir();
     let mut warning = None;
-    let family = |f: FontFamily, defs: &FontDefinitions| defs.families.get(&f).cloned().unwrap_or_default();
+    let family =
+        |f: FontFamily, defs: &FontDefinitions| defs.families.get(&f).cloned().unwrap_or_default();
 
     let ui_font = dir.join("segoeui.ttf");
     if let Ok(bytes) = std::fs::read(&ui_font) {
@@ -215,7 +229,10 @@ pub fn load_fonts(ctx: &egui::Context, a: &Appearance) -> Option<String> {
         Some(PathBuf::from(&a.font))
     };
     if let Some(path) = path {
-        match std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| check_font(&b).map(|()| b)) {
+        match std::fs::read(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|b| check_font(&b).map(|()| b))
+        {
             Ok(bytes) => {
                 let tweak = FontTweak {
                     coords: VariationCoords::new([("wght", f32::from(a.font_weight))]),

@@ -411,8 +411,10 @@ pub(crate) mod tests {
 
     #[test]
     fn recent_figures_follow_recent_sessions() {
-        let bad = Delta { attempts: 100, correct: 50, intervals: vec![300; 50], ..Default::default() };
-        let good = Delta { attempts: 100, correct: 99, intervals: vec![100; 99], ..Default::default() };
+        let bad =
+            Delta { attempts: 100, correct: 50, intervals: vec![300; 50], ..Default::default() };
+        let good =
+            Delta { attempts: 100, correct: 99, intervals: vec![100; 99], ..Default::default() };
         let mut a = Aggregate::default();
         for i in 0..5 {
             a.apply(&bad, i);
@@ -430,6 +432,9 @@ pub(crate) mod tests {
     #[test]
     fn empty_aggregates_have_no_timing() {
         let a = Aggregate::default();
-        assert_eq!((a.mean_interval(), a.median_interval(), a.recent_variation()), (None, None, None));
+        assert_eq!(
+            (a.mean_interval(), a.median_interval(), a.recent_variation()),
+            (None, None, None)
+        );
     }
 }

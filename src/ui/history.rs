@@ -84,30 +84,34 @@ impl App {
         }
         ui.add_space(6.0);
         let mut open = None;
-        egui::Grid::new("history").num_columns(8).striped(true).spacing([20.0, 5.0]).show(ui, |ui| {
-            for h in ["Date", "WPM", "Accuracy", "Consistency", "Time", "Kind", "Settings", ""] {
-                muted(ui, &p, h);
-            }
-            ui.end_row();
-            for s in found.iter().skip(self.history.page * PER_PAGE).take(PER_PAGE) {
-                if ui.link(date_time(s.started_at)).clicked() {
-                    open = Some(s.id);
+        egui::Grid::new("history").num_columns(8).striped(true).spacing([20.0, 5.0]).show(
+            ui,
+            |ui| {
+                for h in ["Date", "WPM", "Accuracy", "Consistency", "Time", "Kind", "Settings", ""]
+                {
+                    muted(ui, &p, h);
                 }
-                ui.label(format!("{:.1}", s.wpm));
-                ui.label(format!("{:.1}%", s.accuracy));
-                ui.label(super::widgets::optional(s.consistency, "%"));
-                ui.label(duration(s.duration_s));
-                ui.label(s.config.mode.label());
-                ui.label(s.config.label());
-                let note = match (s.completed, s.ranked) {
-                    (false, _) => "not finished",
-                    (true, false) => "not ranked",
-                    _ => "",
-                };
-                muted(ui, &p, note);
                 ui.end_row();
-            }
-        });
+                for s in found.iter().skip(self.history.page * PER_PAGE).take(PER_PAGE) {
+                    if ui.link(date_time(s.started_at)).clicked() {
+                        open = Some(s.id);
+                    }
+                    ui.label(format!("{:.1}", s.wpm));
+                    ui.label(format!("{:.1}%", s.accuracy));
+                    ui.label(super::widgets::optional(s.consistency, "%"));
+                    ui.label(duration(s.duration_s));
+                    ui.label(s.config.mode.label());
+                    ui.label(s.config.label());
+                    let note = match (s.completed, s.ranked) {
+                        (false, _) => "not finished",
+                        (true, false) => "not ranked",
+                        _ => "",
+                    };
+                    muted(ui, &p, note);
+                    ui.end_row();
+                }
+            },
+        );
         if let Some(id) = open {
             self.open_session(id);
         }
@@ -125,7 +129,12 @@ impl App {
             return;
         };
         ui.add_space(6.0);
-        ui.label(format!("{}: {}. {}", s.config.mode.label(), s.config.label(), date_time(s.started_at)));
+        ui.label(format!(
+            "{}: {}. {}",
+            s.config.mode.label(),
+            s.config.label(),
+            date_time(s.started_at)
+        ));
         muted(ui, &p, format!("Layout {}, language {}", s.layout, s.config.language.label()));
         if !s.targets.is_empty() {
             muted(ui, &p, format!("Targets: {}", s.targets.join("  ")));

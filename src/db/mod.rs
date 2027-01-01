@@ -30,7 +30,8 @@ pub type Result<T> = std::result::Result<T, DbError>;
 /// Applies missing migrations. Each one runs in its own transaction together with its version
 /// number, so an interrupted upgrade continues where it stopped.
 pub fn migrate(conn: &mut Connection, migrations: &[&str], now: i64) -> Result<()> {
-    let found: usize = conn.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0))? as usize;
+    let found: usize =
+        conn.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0))? as usize;
     if found > migrations.len() {
         return Err(DbError::TooNew { found, supported: migrations.len() });
     }

@@ -349,7 +349,8 @@ impl Generator {
         let upper_first = token.chars().next().is_some_and(char::is_uppercase);
         let mut words = self.matches.get(&lower).cloned().unwrap_or_default();
         if upper_first {
-            let starting: Vec<_> = words.iter().filter(|w| w.starts_with(&lower)).copied().collect();
+            let starting: Vec<_> =
+                words.iter().filter(|w| w.starts_with(&lower)).copied().collect();
             if !starting.is_empty() {
                 words = starting;
             }
@@ -559,8 +560,8 @@ mod tests {
     #[test]
     fn timed_text_can_grow_forever() {
         for content in [Content::Common, Content::Sentences, Content::Code(CodeLang::Python)] {
-            let mut g = Generator::new(
-                config(content, Limit::Seconds(60)), 3, Targets::default(), None);
+            let mut g =
+                Generator::new(config(content, Limit::Seconds(60)), 3, Targets::default(), None);
             assert!(g.initial().len() >= 590);
             for _ in 0..20 {
                 let more = g.more();
@@ -576,11 +577,8 @@ mod tests {
             t.split(' ').filter(|w| w.contains('p')).count()
         };
         let base = share(Targets::default());
-        let targeted = share(Targets {
-            weak: focus(&["p"]),
-            consolidate: vec![],
-            mix: Mix::INTENSIVE,
-        });
+        let targeted =
+            share(Targets { weak: focus(&["p"]), consolidate: vec![], mix: Mix::INTENSIVE });
         assert!(targeted > base * 2 && targeted > 250, "{targeted} vs {base}");
     }
 
@@ -602,7 +600,11 @@ mod tests {
         let t = text(
             config(Content::Weak, Limit::Words(300)),
             2,
-            Targets { weak: focus(&["th"]), consolidate: vec![], mix: Mix { targeted: 100, consolidation: 0 } },
+            Targets {
+                weak: focus(&["th"]),
+                consolidate: vec![],
+                mix: Mix { targeted: 100, consolidation: 0 },
+            },
         );
         let words: Vec<_> = t.split(' ').collect();
         assert!(words.windows(2).filter(|w| w[0] == w[1]).count() < 3);

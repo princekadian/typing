@@ -180,9 +180,13 @@ pub fn prepare(text: &str, whitespace: Whitespace) -> String {
         Whitespace::KeepLines => {
             plain.lines().map(collapse).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n")
         }
-        Whitespace::Exact => {
-            plain.lines().map(str::trim_end).collect::<Vec<_>>().join("\n").trim_matches('\n').into()
-        }
+        Whitespace::Exact => plain
+            .lines()
+            .map(str::trim_end)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .trim_matches('\n')
+            .into(),
     }
 }
 

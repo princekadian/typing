@@ -56,12 +56,18 @@ impl Heat {
     fn explain(self) -> &'static str {
         match self {
             Self::Accuracy => "Share of correct attempts. Strong color means accurate.",
-            Self::Errors => "Share of all your errors that happened on this key. Strong color means many.",
+            Self::Errors => {
+                "Share of all your errors that happened on this key. Strong color means many."
+            }
             Self::Speed => "Average time to reach the key. Strong color means slow.",
-            Self::Corrections => "How often a mistake on the key was fixed. Strong color means often.",
+            Self::Corrections => {
+                "How often a mistake on the key was fixed. Strong color means often."
+            }
             Self::Usage => "How often the key was due. Strong color means often.",
             Self::Weakness => "The score the adaptive training uses. Strong color means weak.",
-            Self::Familiarity => "How certain the statistics are, from the number of attempts. Strong color means certain.",
+            Self::Familiarity => {
+                "How certain the statistics are, from the number of attempts. Strong color means certain."
+            }
         }
     }
 }
@@ -192,9 +198,18 @@ fn per_distance(bigrams: &AggregateMap, keyboard: &Keyboard) -> [Sum; 3] {
     for (token, a) in bigrams {
         let mut it = token.chars();
         let (Some(x), Some(y), None) = (it.next(), it.next(), it.next()) else { continue };
-        let (Some((i, false)), Some((j, false))) = (keyboard.find(x), keyboard.find(y)) else { continue };
+        let (Some((i, false)), Some((j, false))) = (keyboard.find(x), keyboard.find(y)) else {
+            continue;
+        };
         let d = keyboard.distance(i, j);
-        out[if d < 2.0 { 0 } else if d < 5.0 { 1 } else { 2 }].add(a);
+        out[if d < 2.0 {
+            0
+        } else if d < 5.0 {
+            1
+        } else {
+            2
+        }]
+        .add(a);
     }
     out
 }
@@ -205,7 +220,8 @@ fn legend(ui: &mut Ui, p: &Palette, low: &str, high: &str) {
         let (rect, _) = ui.allocate_exact_size(vec2(160.0, 12.0), Sense::hover());
         for i in 0..40 {
             let w = rect.width() / 40.0;
-            let cell = egui::Rect::from_min_size(rect.min + vec2(i as f32 * w, 0.0), vec2(w + 0.5, 12.0));
+            let cell =
+                egui::Rect::from_min_size(rect.min + vec2(i as f32 * w, 0.0), vec2(w + 0.5, 12.0));
             ui.painter().rect_filled(cell, 0.0, p.heat(i as f32 / 39.0));
         }
         ui.label(RichText::new(high).size(12.5));
@@ -240,7 +256,9 @@ impl App {
         let min = f64::from(self.settings.training.weakness.min_samples);
         let (values, range) = heat_values(heat, &keys, &keyboard, &data.ranking.chars, min);
         let unit = |v: f64| match heat {
-            Heat::Accuracy | Heat::Errors | Heat::Corrections | Heat::Familiarity => format!("{v:.0}%"),
+            Heat::Accuracy | Heat::Errors | Heat::Corrections | Heat::Familiarity => {
+                format!("{v:.0}%")
+            }
             Heat::Speed => format!("{v:.0} ms"),
             Heat::Usage | Heat::Weakness => format!("{v:.0}"),
         };
@@ -269,7 +287,11 @@ impl App {
         self.combinations(ui);
 
         section(ui, "Movements");
-        muted(ui, &p, "Combinations grouped by how they are typed. Based on the finger assignment in the settings.");
+        muted(
+            ui,
+            &p,
+            "Combinations grouped by how they are typed. Based on the finger assignment in the settings.",
+        );
         let mut rows: Vec<(String, Sum)> = per_transition(&data.totals.bigrams, &keyboard)
             .into_iter()
             .map(|(n, s)| (n.to_owned(), s))
@@ -283,7 +305,11 @@ impl App {
         table(ui, &p, "movements", &rows, min);
 
         section(ui, "Fingers");
-        muted(ui, &p, "An estimate. The application cannot see which finger you use, so this follows the assignment in the settings.");
+        muted(
+            ui,
+            &p,
+            "An estimate. The application cannot see which finger you use, so this follows the assignment in the settings.",
+        );
         let fingers: Vec<(String, Sum)> = FINGER_NAMES
             .iter()
             .map(|n| (*n).to_owned())
@@ -294,8 +320,12 @@ impl App {
         confusion_matrix(ui, &p, &data.totals);
 
         section(ui, "Error patterns");
-        let mut patterns: Vec<(Pattern, u32)> =
-            data.totals.patterns.iter().filter_map(|(id, n)| Some((Pattern::from_id(id)?, *n))).collect();
+        let mut patterns: Vec<(Pattern, u32)> = data
+            .totals
+            .patterns
+            .iter()
+            .filter_map(|(id, n)| Some((Pattern::from_id(id)?, *n)))
+            .collect();
         patterns.sort_by_key(|x| std::cmp::Reverse(x.1));
         let total: u32 = patterns.iter().map(|x| x.1).sum();
         if patterns.is_empty() {
@@ -400,9 +430,13 @@ impl App {
         if let Some(a) = found {
             let why: Vec<&str> = a.reasons.iter().map(|r| r.label()).collect();
             let text = match a.class {
-                Class::InsufficientData => format!("Not enough attempts for a judgement ({}).", a.samples),
+                Class::InsufficientData => {
+                    format!("Not enough attempts for a judgement ({}).", a.samples)
+                }
                 _ if why.is_empty() => format!("{}. Score {:.0} of 100.", a.class.label(), a.score),
-                _ => format!("{}: {}. Score {:.0} of 100.", a.class.label(), why.join(", "), a.score),
+                _ => {
+                    format!("{}: {}. Score {:.0} of 100.", a.class.label(), why.join(", "), a.score)
+                }
             };
             ui.label(text);
         }
@@ -422,7 +456,11 @@ impl App {
                     return;
                 }
                 let series = |f: &dyn Fn(&TrendPoint) -> Option<f64>| {
-                    points.iter().enumerate().filter_map(|(i, x)| Some([i as f64 + 1.0, f(x)?])).collect()
+                    points
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, x)| Some([i as f64 + 1.0, f(x)?]))
+                        .collect()
                 };
                 let label = |x: f64| {
                     let i = (x.round() as usize).clamp(1, points.len()) - 1;
@@ -461,7 +499,8 @@ impl App {
         });
         let triples = self.analytics.triples;
         let all = if triples { &data.ranking.trigrams } else { &data.ranking.bigrams };
-        let mut list: Vec<&Assessment> = all.iter().filter(|a| a.class != Class::InsufficientData).collect();
+        let mut list: Vec<&Assessment> =
+            all.iter().filter(|a| a.class != Class::InsufficientData).collect();
         match self.analytics.order {
             Order::Weakest => {}
             Order::Slowest => list.sort_by(|a, b| {
@@ -491,7 +530,9 @@ impl App {
                 ui.label(a.class.label());
                 let mut c = a.token.chars();
                 let movement = match (c.next(), c.next()) {
-                    (Some(x), Some(y)) if !triples => self.keyboard.transition(x, y).map_or("", |t| t.label()),
+                    (Some(x), Some(y)) if !triples => {
+                        self.keyboard.transition(x, y).map_or("", |t| t.label())
+                    }
                     _ => "",
                 };
                 muted(ui, &p, movement);
@@ -591,11 +632,16 @@ fn confusion_matrix(ui: &mut Ui, p: &Palette, totals: &Totals) {
         muted(ui, p, "No substitutions recorded.");
         return;
     }
-    muted(ui, p, "Rows: the character that was due. Columns: what was typed instead. Only the most frequent are shown.");
+    muted(
+        ui,
+        p,
+        "Rows: the character that was due. Columns: what was typed instead. Only the most frequent are shown.",
+    );
     let count = |e: &str, t: &str| {
         totals.confusions.get(&(e.to_owned(), t.to_owned())).copied().unwrap_or(0)
     };
-    let max = rows.iter().flat_map(|r| columns.iter().map(|c| count(r.0, c.0))).max().unwrap_or(1).max(1);
+    let max =
+        rows.iter().flat_map(|r| columns.iter().map(|c| count(r.0, c.0))).max().unwrap_or(1).max(1);
     egui::Grid::new("confusions").spacing([3.0, 3.0]).min_col_width(34.0).show(ui, |ui| {
         ui.label("");
         for (t, _) in &columns {
@@ -617,7 +663,11 @@ fn confusion_matrix(ui: &mut Ui, p: &Palette, totals: &Totals) {
                         egui::FontId::proportional(13.0),
                         Palette::on(fill),
                     );
-                    r.on_hover_text(format!("{} instead of {}: {n}×", show_token(t), show_token(e)));
+                    r.on_hover_text(format!(
+                        "{} instead of {}: {n}×",
+                        show_token(t),
+                        show_token(e)
+                    ));
                 }
             }
             ui.end_row();
@@ -666,7 +716,13 @@ mod tests {
     fn movements_are_grouped() {
         let kb = Settings::default().keyboard();
         let groups = per_transition(
-            &map(&[("ed", 10, 10, 200), ("th", 10, 10, 100), ("eT", 4, 4, 300), ("a1", 3, 3, 300), ("n,", 2, 2, 1)]),
+            &map(&[
+                ("ed", 10, 10, 200),
+                ("th", 10, 10, 100),
+                ("eT", 4, 4, 300),
+                ("a1", 3, 3, 300),
+                ("n,", 2, 2, 1),
+            ]),
             &kb,
         );
         let n = |name: &str| groups.iter().find(|g| g.0 == name).map(|g| g.1.attempts);
@@ -686,7 +742,8 @@ mod tests {
         assert_eq!(values[kb.find('s').unwrap().0], None);
         assert_eq!(range, (50.0, 100.0));
         for heat in Heat::ALL {
-            let (_, (lo, hi)) = heat_values(heat, &vec![Sum::default(); keys.len()], &kb, &[], 20.0);
+            let (_, (lo, hi)) =
+                heat_values(heat, &vec![Sum::default(); keys.len()], &kb, &[], 20.0);
             assert!(lo.is_finite() && hi > lo, "{heat:?}");
         }
     }

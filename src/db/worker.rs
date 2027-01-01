@@ -17,7 +17,10 @@ pub struct Worker {
 impl Worker {
     /// Starts the thread and opens the database on it, so startup does not wait for the disk.
     /// `warn` receives a message when the stored history cannot be used.
-    pub fn start(path: PathBuf, warn: impl FnOnce(String) + Send + 'static) -> std::io::Result<Self> {
+    pub fn start(
+        path: PathBuf,
+        warn: impl FnOnce(String) + Send + 'static,
+    ) -> std::io::Result<Self> {
         let (jobs, queue) = channel::<Job>();
         let thread = std::thread::Builder::new().name("database".into()).spawn(move || {
             let (repo, warning) = open_or_recover(&path);

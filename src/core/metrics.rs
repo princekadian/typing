@@ -347,7 +347,11 @@ mod tests {
         let mut t = 0;
         for c in keys.chars() {
             let now = Duration::from_millis(t);
-            if c == '<' { e.backspace(false, now) } else { e.input(&c.to_string(), None, now) }
+            if c == '<' {
+                e.backspace(false, now)
+            } else {
+                e.input(&c.to_string(), None, now)
+            }
             t += step_ms;
         }
         match limit_s {

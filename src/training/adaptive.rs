@@ -65,11 +65,8 @@ pub fn select(
     scope: Scope,
     now: i64,
 ) -> Selection {
-    let recent: Vec<&Summary> = recent
-        .iter()
-        .filter(|s| s.config.mode == Mode::Adaptive)
-        .take(COOLDOWN_SESSIONS)
-        .collect();
+    let recent: Vec<&Summary> =
+        recent.iter().filter(|s| s.config.mode == Mode::Adaptive).take(COOLDOWN_SESSIONS).collect();
     let priority = |a: &Assessment| {
         let used = recent.iter().filter(|s| s.targets.contains(&a.token)).count();
         a.score * COOLDOWN.powi(used as i32)
@@ -122,7 +119,8 @@ pub fn select(
         .chain(&ranking.bigrams)
         .filter(|a| matches!(a.class, Class::Mastered | Class::Solid) && !tokens.contains(&a.token))
         .collect();
-    let due = |a: &Assessment| a.class == Class::Mastered && now - a.last_seen > REVIEW_DAYS * 86_400;
+    let due =
+        |a: &Assessment| a.class == Class::Mastered && now - a.last_seen > REVIEW_DAYS * 86_400;
     review.sort_by(|a, b| {
         due(b).cmp(&due(a)).then(b.score.total_cmp(&a.score)).then_with(|| a.token.cmp(&b.token))
     });
@@ -179,7 +177,11 @@ pub fn starting_level(wpm: f64) -> u8 {
 }
 
 /// The session for a level: harder levels add capitals, punctuation, numbers, symbols and time.
-pub fn config_for(level: u8, language: crate::content::Language, target_accuracy: f64) -> TestConfig {
+pub fn config_for(
+    level: u8,
+    language: crate::content::Language,
+    target_accuracy: f64,
+) -> TestConfig {
     TestConfig {
         mode: Mode::Adaptive,
         content: Content::Weak,
@@ -311,7 +313,10 @@ pub(crate) mod tests {
         assert_eq!(next_level(&[], 97.0, 4), 4);
         assert_eq!(next_level(&vec![good.clone(); 3], 97.0, 1), 3);
         assert_eq!(next_level(&vec![good.clone(); 4], 97.0, 1), 4);
-        assert_eq!(next_level(&[good.clone(), bad.clone(), good.clone(), good.clone()], 97.0, 1), 3);
+        assert_eq!(
+            next_level(&[good.clone(), bad.clone(), good.clone(), good.clone()], 97.0, 1),
+            3
+        );
         assert_eq!(next_level(&[bad.clone(), good], 97.0, 1), 3);
         assert_eq!(next_level(&[bad.clone(), bad], 97.0, 1), 2);
     }

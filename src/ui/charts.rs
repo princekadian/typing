@@ -1,6 +1,8 @@
 //! Line and bar charts drawn with the egui painter. One y axis, labelled units, hover values.
 
-use eframe::egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, Ui, pos2, vec2};
+use eframe::egui::{
+    Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, Ui, pos2, vec2,
+};
 
 use super::theme::Palette;
 
@@ -31,7 +33,15 @@ fn nice_step(raw: f64) -> f64 {
     }
     let base = 10f64.powf(raw.log10().floor());
     let f = raw / base;
-    base * if f <= 1.0 { 1.0 } else if f <= 2.0 { 2.0 } else if f <= 5.0 { 5.0 } else { 10.0 }
+    base * if f <= 1.0 {
+        1.0
+    } else if f <= 2.0 {
+        2.0
+    } else if f <= 5.0 {
+        5.0
+    } else {
+        10.0
+    }
 }
 
 fn bounds(values: impl Iterator<Item = f64>) -> Option<(f64, f64)> {
@@ -69,7 +79,10 @@ impl LineChart<'_> {
         let step = nice_step(((y1 - y0).max(1.0)) / 4.0);
         let (y0, y1) = match self.y_range {
             Some(r) => r,
-            None => ((y0 / step).floor() * step, ((y1 / step).ceil() * step).max((y0 / step).floor() * step + step)),
+            None => (
+                (y0 / step).floor() * step,
+                ((y1 / step).ceil() * step).max((y0 / step).floor() * step + step),
+            ),
         };
         let (x0, x1) = if x.1 > x.0 { x } else { (x.0 - 0.5, x.0 + 0.5) };
 
@@ -89,10 +102,18 @@ impl LineChart<'_> {
         while tick <= y1 + step * 0.01 {
             let y = to(&[x0, tick]).y;
             painter.hline(plot.x_range(), y, Stroke::new(1.0, p.line));
-            painter.text(pos2(plot.left() - 6.0, y), Align2::RIGHT_CENTER, tick_text(tick, step), font.clone(), p.muted);
+            painter.text(
+                pos2(plot.left() - 6.0, y),
+                Align2::RIGHT_CENTER,
+                tick_text(tick, step),
+                font.clone(),
+                p.muted,
+            );
             tick += step;
         }
-        for (t, align) in [(0.0, Align2::LEFT_TOP), (0.5, Align2::CENTER_TOP), (1.0, Align2::RIGHT_TOP)] {
+        for (t, align) in
+            [(0.0, Align2::LEFT_TOP), (0.5, Align2::CENTER_TOP), (1.0, Align2::RIGHT_TOP)]
+        {
             if x.1 <= x.0 && t != 0.5 {
                 continue;
             }
@@ -171,7 +192,8 @@ pub fn bars(
     }
     let step = nice_step(max / 3.0);
     let top = (max / step).ceil() * step;
-    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let plot = Rect::from_min_max(rect.min + vec2(40.0, 8.0), rect.max - vec2(12.0, 22.0));
     let painter = ui.painter_at(rect.expand(2.0));
     let font = FontId::proportional(11.5);
@@ -179,7 +201,13 @@ pub fn bars(
     while tick <= top + step * 0.01 {
         let y = plot.bottom() - (tick / top) as f32 * plot.height();
         painter.hline(plot.x_range(), y, Stroke::new(1.0, p.line));
-        painter.text(pos2(plot.left() - 6.0, y), Align2::RIGHT_CENTER, tick_text(tick, step), font.clone(), p.muted);
+        painter.text(
+            pos2(plot.left() - 6.0, y),
+            Align2::RIGHT_CENTER,
+            tick_text(tick, step),
+            font.clone(),
+            p.muted,
+        );
         tick += step;
     }
     let slot = plot.width() / values.len() as f32;
@@ -187,10 +215,19 @@ pub fn bars(
     for (i, (label, v)) in values.iter().enumerate() {
         let x = plot.left() + slot * (i as f32 + 0.5);
         let h = (v / top) as f32 * plot.height();
-        let bar = Rect::from_min_max(pos2(x - width / 2.0, plot.bottom() - h), pos2(x + width / 2.0, plot.bottom()));
+        let bar = Rect::from_min_max(
+            pos2(x - width / 2.0, plot.bottom() - h),
+            pos2(x + width / 2.0, plot.bottom()),
+        );
         painter.rect_filled(bar, 2.0, p.series[0]);
         if label_every > 0 && i % label_every == 0 {
-            painter.text(pos2(x, plot.bottom() + 5.0), Align2::CENTER_TOP, label, font.clone(), p.muted);
+            painter.text(
+                pos2(x, plot.bottom() + 5.0),
+                Align2::CENTER_TOP,
+                label,
+                font.clone(),
+                p.muted,
+            );
         }
     }
     if let Some(pointer) = response.hover_pos() {

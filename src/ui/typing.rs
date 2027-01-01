@@ -4,8 +4,8 @@ use std::ops::Range;
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
-    self, Align2, Color32, Event, EventFilter, FontId, Frame, Id, ImeEvent, Key, Margin, Rect, RichText, Role,
-    Sense, Stroke, StrokeKind, Ui, WidgetInfo,
+    self, Align2, Color32, Event, EventFilter, FontId, Frame, Id, ImeEvent, Key, Margin, Rect,
+    RichText, Role, Sense, Stroke, StrokeKind, Ui, WidgetInfo,
     output::IMEOutput,
     pos2,
     text::{CCursor, LayoutJob, TextFormat},
@@ -18,7 +18,9 @@ use super::results::Outcome;
 use super::theme::{self, Palette};
 use crate::analytics::stats;
 use crate::audio::Cue;
-use crate::config::settings::{Appearance, CursorStyle, FocusLoss, ScrollMode, Settings, TextAlign};
+use crate::config::settings::{
+    Appearance, CursorStyle, FocusLoss, ScrollMode, Settings, TextAlign,
+};
 use crate::config::shortcuts::Action;
 use crate::core::engine::{Cell, CellState, Engine, EngineOptions, Phase, Target};
 use crate::core::metrics;
@@ -231,7 +233,13 @@ struct LineJob {
     offsets: Vec<usize>,
 }
 
-fn line_job(engine: &Engine, line: Range<usize>, base: &TextFormat, p: &Palette, blind: bool) -> LineJob {
+fn line_job(
+    engine: &Engine,
+    line: Range<usize>,
+    base: &TextFormat,
+    p: &Palette,
+    blind: bool,
+) -> LineJob {
     let mut job = LayoutJob::default();
     job.wrap.max_width = f32::INFINITY;
     let mut offsets = Vec::with_capacity(line.len() + 1);
@@ -275,7 +283,8 @@ fn line_job(engine: &Engine, line: Range<usize>, base: &TextFormat, p: &Palette,
         offsets.push(count);
         let g = engine.target.get(i);
         // Line breaks and tabs need a visible sign only while they are still ahead.
-        let next = Some((cell.state, engine.target.is_space(i) && cell.state == CellState::Incorrect));
+        let next =
+            Some((cell.state, engine.target.is_space(i) && cell.state == CellState::Incorrect));
         if style != next {
             if let Some(s) = style {
                 job.append(&run, 0.0, format(s));
@@ -386,7 +395,8 @@ impl App {
                     }
                 }
                 Event::Text(text) => {
-                    let (key, repeat) = live.last_key.take().map_or((None, false), |(k, r)| (Some(k), r));
+                    let (key, repeat) =
+                        live.last_key.take().map_or((None, false), |(k, r)| (Some(k), r));
                     let resumed = key == Some("");
                     if !resumed && !(repeat && self.settings.typing.ignore_repeat) {
                         live.engine.input(&text, key, now);
@@ -394,10 +404,14 @@ impl App {
                 }
                 Event::Ime(ImeEvent::Commit(text)) => live.engine.input(&text, None, now),
                 Event::Paste(text) => {
-                    if live.recipe.config.mode == Mode::Practice && self.settings.typing.allow_paste {
+                    if live.recipe.config.mode == Mode::Practice && self.settings.typing.allow_paste
+                    {
                         live.engine.paste(&text, now);
                     } else {
-                        self.notify("Pasting is off. It can be allowed for practice in the settings.", false);
+                        self.notify(
+                            "Pasting is off. It can be allowed for practice in the settings.",
+                            false,
+                        );
                     }
                 }
                 _ => {}
@@ -425,10 +439,13 @@ impl App {
         let perf = &self.settings.performance;
         if let Some(t) = live.countdown {
             let left = t - now;
-            return ctx.request_repaint_after(Duration::from_millis(left.subsec_millis() as u64 + 5));
+            return ctx
+                .request_repaint_after(Duration::from_millis(left.subsec_millis() as u64 + 5));
         }
         if self.settings.cursor.blink && !live.is_running() && focused {
-            ctx.request_repaint_after(Duration::from_millis(u64::from(self.settings.cursor.blink_ms)));
+            ctx.request_repaint_after(Duration::from_millis(u64::from(
+                self.settings.cursor.blink_ms,
+            )));
         }
         if !live.is_running() || (!focused && !perf.background_updates) {
             return;
@@ -469,7 +486,11 @@ impl App {
         }
         if t.show_wpm {
             let s = elapsed.as_secs_f64();
-            let text = if s < 1.5 { "–".into() } else { format!("{:.0}", metrics::wpm(c.matched as f64, s)) };
+            let text = if s < 1.5 {
+                "–".into()
+            } else {
+                format!("{:.0}", metrics::wpm(c.matched as f64, s))
+            };
             items.push((text, "WPM"));
         }
         if t.show_accuracy && !live.recipe.config.blind {
@@ -481,7 +502,10 @@ impl App {
             items.push((text, "accuracy"));
         }
         if t.show_progress && engine.options.time_limit.is_none() {
-            let text = format!("{:.0}%", metrics::percent(engine.cursor() as f64, engine.target.len() as f64));
+            let text = format!(
+                "{:.0}%",
+                metrics::percent(engine.cursor() as f64, engine.target.len() as f64)
+            );
             items.push((text, "done"));
         }
         ui.horizontal(|ui| {
@@ -506,7 +530,9 @@ impl App {
             let area = ui.available_rect_before_wrap();
             let keyboard_height = if self.settings.typing.show_keyboard { 230.0 } else { 0.0 };
             let room = area.height() - 130.0 - keyboard_height;
-            let lines = f32::from(self.settings.typing.visible_lines).min((room / line_height).floor()).max(1.0);
+            let lines = f32::from(self.settings.typing.visible_lines)
+                .min((room / line_height).floor())
+                .max(1.0);
             let text_height = lines * line_height;
 
             let left = match a.align {
@@ -539,7 +565,13 @@ impl App {
                     keys.text(Action::Cancel),
                 );
                 let at = pos2(area.center().x, area.bottom());
-                ui.painter().text(at, Align2::CENTER_BOTTOM, hint, FontId::proportional(12.5), p.muted);
+                ui.painter().text(
+                    at,
+                    Align2::CENTER_BOTTOM,
+                    hint,
+                    FontId::proportional(12.5),
+                    p.muted,
+                );
             }
         });
     }
@@ -565,7 +597,12 @@ impl App {
         ctx.memory_mut(|m| {
             m.set_focus_lock_filter(
                 id,
-                EventFilter { tab: true, horizontal_arrows: true, vertical_arrows: true, escape: true },
+                EventFilter {
+                    tab: true,
+                    horizontal_arrows: true,
+                    vertical_arrows: true,
+                    escape: true,
+                },
             );
         });
         if response.clicked() && live.engine.phase() == Phase::Paused {
@@ -610,6 +647,7 @@ impl App {
         });
         let painter = ui.painter().with_clip_rect(rect.expand2(vec2(40.0, 1.0)));
         let paused = engine.phase() == Phase::Paused;
+        let running = engine.phase() == Phase::Running;
         let first = top.floor().max(0.0) as usize;
         for (n, line) in live.view.lines.iter().enumerate().skip(first).take(rows + 1) {
             let y = rect.top() + (n as f32 - top) * line_height;
@@ -639,18 +677,27 @@ impl App {
                 }
                 let blink = u128::from(self.settings.cursor.blink_ms.max(1));
                 let idle = now.saturating_duration_since(live.last_input).as_millis();
-                let visible =
-                    !self.settings.cursor.blink || live.is_running() || (idle / blink).is_multiple_of(2);
+                let visible = !self.settings.cursor.blink
+                    || running
+                    || (idle / blink).is_multiple_of(2);
                 let text_top = y + (line_height - base.font_id.size * 1.25) / 2.0;
-                let full = Rect::from_min_size(pos2(*x, text_top), vec2(w, base.font_id.size * 1.25));
+                let full =
+                    Rect::from_min_size(pos2(*x, text_top), vec2(w, base.font_id.size * 1.25));
                 if visible {
                     match self.settings.cursor.style {
                         CursorStyle::Line => {
-                            let bar = Rect::from_min_size(full.min - vec2(1.5, 0.0), vec2(2.5, full.height()));
+                            let bar = Rect::from_min_size(
+                                full.min - vec2(1.5, 0.0),
+                                vec2(2.5, full.height()),
+                            );
                             painter.rect_filled(bar, 1.0, p.cursor);
                         }
                         CursorStyle::Block => {
-                            painter.rect_filled(full, 2.0, theme::mix(p.background, p.cursor, 0.45));
+                            painter.rect_filled(
+                                full,
+                                2.0,
+                                theme::mix(p.background, p.cursor, 0.45),
+                            );
                         }
                         CursorStyle::Underline => {
                             let bar = Rect::from_min_size(full.left_bottom(), vec2(w, 2.5));
@@ -674,7 +721,9 @@ impl App {
         }
 
         let overlay = match live.countdown {
-            Some(t) => Some(format!("Starting in {}", t.saturating_duration_since(now).as_secs() + 1)),
+            Some(t) => {
+                Some(format!("Starting in {}", t.saturating_duration_since(now).as_secs() + 1))
+            }
             None if paused => Some("Paused. Press Space or click to continue.".to_owned()),
             None => None,
         };
@@ -684,11 +733,27 @@ impl App {
             WidgetInfo::labeled(Role::Document, true, overlay.clone().unwrap_or(text))
         });
         if let Some(text) = overlay {
-            let veil = Color32::from_rgba_unmultiplied(p.background.r(), p.background.g(), p.background.b(), 215);
+            let veil = Color32::from_rgba_unmultiplied(
+                p.background.r(),
+                p.background.g(),
+                p.background.b(),
+                215,
+            );
             painter.rect_filled(rect.expand(6.0), 0.0, veil);
-            painter.text(rect.center(), Align2::CENTER_CENTER, text, FontId::proportional(20.0), p.text);
+            painter.text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                text,
+                FontId::proportional(20.0),
+                p.text,
+            );
         } else if response.has_focus() && self.settings.performance.low_power {
-            painter.rect_stroke(rect.expand(6.0), 4.0, Stroke::new(1.0, p.line), StrokeKind::Inside);
+            painter.rect_stroke(
+                rect.expand(6.0),
+                4.0,
+                Stroke::new(1.0, p.line),
+                StrokeKind::Inside,
+            );
         }
     }
 
@@ -724,7 +789,9 @@ impl App {
         if self.settings.typing.save_incomplete {
             let (summary, detail) = self.evaluate(&live);
             if summary.attempts >= MIN_SAVED_ATTEMPTS {
-                self.change(move |repo, profile| repo.save_session(profile, &summary, &detail).map(|_| ()));
+                self.change(move |repo, profile| {
+                    repo.save_session(profile, &summary, &detail).map(|_| ())
+                });
             }
         }
     }

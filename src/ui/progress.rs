@@ -39,10 +39,14 @@ pub fn filter_bar(ui: &mut Ui, f: &mut Filter, sessions: &[Summary]) -> bool {
         let mut levels: Vec<u8> = sessions.iter().map(|s| s.config.difficulty).collect();
         levels.sort_unstable();
         levels.dedup();
-        choose_optional(ui, "f level", "Any level", &mut f.difficulty, &levels, |d| format!("Level {d}"));
+        choose_optional(ui, "f level", "Any level", &mut f.difficulty, &levels, |d| {
+            format!("Level {d}")
+        });
         let layouts = distinct(sessions, |s| s.layout.clone());
         choose_optional(ui, "f layout", "Any layout", &mut f.layout, &layouts, Clone::clone);
-        choose_optional(ui, "f language", "Any language", &mut f.language, &Language::ALL, |l| l.label().into());
+        choose_optional(ui, "f language", "Any language", &mut f.language, &Language::ALL, |l| {
+            l.label().into()
+        });
         if *f != (Filter { range: f.range, ..Default::default() }) && ui.button("Clear").clicked() {
             *f = Filter { range: f.range, ..Default::default() };
         }
@@ -54,7 +58,10 @@ pub fn filter_bar(ui: &mut Ui, f: &mut Filter, sessions: &[Summary]) -> bool {
 }
 
 /// A key or combination whose recent figures differ from its lifetime figures.
-fn changes<'a>(map: &'a crate::analytics::stats::AggregateMap, min: f64) -> Vec<(&'a str, &'a Aggregate, f64)> {
+fn changes<'a>(
+    map: &'a crate::analytics::stats::AggregateMap,
+    min: f64,
+) -> Vec<(&'a str, &'a Aggregate, f64)> {
     let mut v: Vec<(&str, &Aggregate, f64)> = map
         .iter()
         // The recent figures need older ones to be compared with.
@@ -82,13 +89,17 @@ impl App {
         section(ui, "Selection");
         let avg = average(ranked.iter().copied());
         let time: f64 = all.iter().map(|s| s.duration_s).sum();
-        stats(ui, &p, &[
-            (all.len().to_string(), "sessions"),
-            (duration(time), "time"),
-            (avg.map_or("–".into(), |a| format!("{:.1}", a.wpm)), "average WPM"),
-            (avg.map_or("–".into(), |a| format!("{:.1}%", a.accuracy)), "average accuracy"),
-            (optional(avg.and_then(|a| a.consistency), "%"), "average consistency"),
-        ]);
+        stats(
+            ui,
+            &p,
+            &[
+                (all.len().to_string(), "sessions"),
+                (duration(time), "time"),
+                (avg.map_or("–".into(), |a| format!("{:.1}", a.wpm)), "average WPM"),
+                (avg.map_or("–".into(), |a| format!("{:.1}%", a.accuracy)), "average accuracy"),
+                (optional(avg.and_then(|a| a.consistency), "%"), "average consistency"),
+            ],
+        );
         let mut kinds: Vec<String> = ranked.iter().map(|s| s.config.key()).collect();
         kinds.sort_unstable();
         kinds.dedup();
@@ -96,7 +107,10 @@ impl App {
             muted(
                 ui,
                 &p,
-                format!("This mixes {} different test settings. Pick a record below to see one of them alone.", kinds.len()),
+                format!(
+                    "This mixes {} different test settings. Pick a record below to see one of them alone.",
+                    kinds.len()
+                ),
             );
         }
 
@@ -106,27 +120,40 @@ impl App {
         if days.len() < 2 {
             muted(ui, &p, "Charts need ranked sessions on at least two days in this selection.");
         } else {
-            let mut chart = |name: &str, unit: &str, height, f: &dyn Fn(&crate::progress::Bucket) -> Option<f64>| {
-                let points = days.iter().filter_map(|b| Some([b.at as f64, f(b)?])).collect();
-                LineChart {
-                    title: name,
-                    unit,
-                    series: vec![Series { name, points, color: p.series[0] }],
-                    events: vec![],
-                    x_label: &label,
-                    height,
-                    y_range: None,
-                }
-                .show(ui, &p);
-            };
+            let mut chart =
+                |name: &str,
+                 unit: &str,
+                 height,
+                 f: &dyn Fn(&crate::progress::Bucket) -> Option<f64>| {
+                    let points = days.iter().filter_map(|b| Some([b.at as f64, f(b)?])).collect();
+                    LineChart {
+                        title: name,
+                        unit,
+                        series: vec![Series { name, points, color: p.series[0] }],
+                        events: vec![],
+                        x_label: &label,
+                        height,
+                        y_range: None,
+                    }
+                    .show(ui, &p);
+                };
             chart("Words per minute", "daily average", 170.0, &|b| Some(b.wpm));
             chart("Accuracy", "percent, daily average", 130.0, &|b| Some(b.accuracy));
             chart("Errors", "per 100 characters, daily", 130.0, &|b| Some(b.error_rate));
             chart("Consistency", "percent, daily average", 130.0, &|b| b.consistency);
         }
         let practice = by_day(&all);
-        let minutes: Vec<(String, f64)> = practice.iter().map(|b| (date(b.at), b.minutes)).collect();
-        bars(ui, &p, "Practice time", "minutes per active day", &minutes, minutes.len().div_ceil(6), 130.0);
+        let minutes: Vec<(String, f64)> =
+            practice.iter().map(|b| (date(b.at), b.minutes)).collect();
+        bars(
+            ui,
+            &p,
+            "Practice time",
+            "minutes per active day",
+            &minutes,
+            minutes.len().div_ceil(6),
+            130.0,
+        );
 
         section(ui, "Records");
         muted(ui, &p, "One record per combination of settings. Needs 10 seconds and 80% accuracy.");
@@ -157,11 +184,16 @@ impl App {
             }
         });
         if let Some(key) = filter {
-            self.progress.filter = Filter { key: Some(key), range: Range::All, ..Default::default() };
+            self.progress.filter =
+                Filter { key: Some(key), range: Range::All, ..Default::default() };
         }
 
         section(ui, "Keys and combinations that changed");
-        muted(ui, &p, "Recent typing against the whole history of this profile. Filters do not apply here.");
+        muted(
+            ui,
+            &p,
+            "Recent typing against the whole history of this profile. Filters do not apply here.",
+        );
         let min = f64::from(self.settings.training.weakness.min_samples);
         let mut rows = changes(data.totals.map(TokenKind::Char), min);
         rows.extend(changes(data.totals.map(TokenKind::Bigram), min));

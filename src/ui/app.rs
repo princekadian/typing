@@ -5,7 +5,10 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use eframe::egui::{self, Align, Color32, Event, Frame, Id, Key, Layout, Margin, Modifiers, RichText, Stroke, Ui, vec2};
+use eframe::egui::{
+    self, Align, Color32, Event, Frame, Id, Key, Layout, Margin, Modifiers, RichText, Stroke, Ui,
+    vec2,
+};
 
 use super::theme::{self, Palette};
 use super::typing::{Live, Recipe};
@@ -368,10 +371,12 @@ impl App {
             self.palette = Palette::new(&s.theme(dark));
             theme::apply(ctx, &self.palette, motion(s), s.appearance.ui_scale);
         }
-        if old.map(|o| (&o.keyboard, &o.training.layout)) != Some((&s.keyboard, &s.training.layout)) {
+        if old.map(|o| (&o.keyboard, &o.training.layout)) != Some((&s.keyboard, &s.training.layout))
+        {
             self.keyboard = Arc::new(s.keyboard());
         }
-        if self.fullscreen != s.appearance.fullscreen || (old.is_none() && s.appearance.fullscreen) {
+        if self.fullscreen != s.appearance.fullscreen || (old.is_none() && s.appearance.fullscreen)
+        {
             self.fullscreen = s.appearance.fullscreen;
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen));
         }
@@ -473,15 +478,32 @@ impl App {
             },
             _ => None,
         };
-        self.start_recipe(Recipe { config, seed: seed(), targets, tokens, custom, keep: false, plan_step });
+        self.start_recipe(Recipe {
+            config,
+            seed: seed(),
+            targets,
+            tokens,
+            custom,
+            keep: false,
+            plan_step,
+        });
     }
 
     /// Practises the given keys and combinations inside natural words.
     pub fn start_tokens(&mut self, tokens: Vec<String>) {
-        let config = TestConfig { mode: Mode::Practice, content: Content::Weak, ..self.adaptive_config() };
+        let config =
+            TestConfig { mode: Mode::Practice, content: Content::Weak, ..self.adaptive_config() };
         let weak = tokens.iter().map(|t| Focus { token: t.clone(), weight: 1.0 }).collect();
         let targets = Targets { weak, consolidate: vec![], mix: self.settings.training.mix() };
-        self.start_recipe(Recipe { config, seed: seed(), targets, tokens, custom: None, keep: true, plan_step: None });
+        self.start_recipe(Recipe {
+            config,
+            seed: seed(),
+            targets,
+            tokens,
+            custom: None,
+            keep: true,
+            plan_step: None,
+        });
     }
 
     pub fn start_recipe(&mut self, recipe: Recipe) {
@@ -561,9 +583,7 @@ impl App {
     }
 
     pub fn import_backup(&self) {
-        let Some(path) =
-            rfd::FileDialog::new().add_filter("Backup", &["json"]).pick_file()
-        else {
+        let Some(path) = rfd::FileDialog::new().add_filter("Backup", &["json"]).pick_file() else {
             return;
         };
         self.job(move |repo, out| {
@@ -745,7 +765,11 @@ impl App {
             let button = egui::Button::new(RichText::new(name).color(color))
                 .selected(selected)
                 .stroke(Stroke::NONE)
-                .fill(if selected { theme::mix(p.panel, p.accent, 0.22) } else { Color32::TRANSPARENT })
+                .fill(if selected {
+                    theme::mix(p.panel, p.accent, 0.22)
+                } else {
+                    Color32::TRANSPARENT
+                })
                 .right_text("")
                 .min_size(vec2(ui.available_width(), 32.0));
             if ui.add(button).clicked() && !selected {
@@ -759,11 +783,14 @@ impl App {
             let name = profiles.iter().find(|x| x.id == current).map_or("", |x| x.name.as_str());
             let mut chosen = current;
             let width = ui.available_width() - 8.0;
-            egui::ComboBox::from_id_salt("profile").width(width).selected_text(name).show_ui(ui, |ui| {
-                for x in &profiles {
-                    ui.selectable_value(&mut chosen, x.id, &x.name);
-                }
-            });
+            egui::ComboBox::from_id_salt("profile").width(width).selected_text(name).show_ui(
+                ui,
+                |ui| {
+                    for x in &profiles {
+                        ui.selectable_value(&mut chosen, x.id, &x.name);
+                    }
+                },
+            );
             widgets::muted(ui, &p, "Profile");
             if chosen != current {
                 let ctx = ui.ctx().clone();
@@ -792,7 +819,11 @@ impl App {
                         .show(ui, |ui| {
                             ui.set_max_width(380.0);
                             ui.horizontal_wrapped(|ui| {
-                                ui.label(if n.error { format!("Problem: {}", n.text) } else { n.text.clone() });
+                                ui.label(if n.error {
+                                    format!("Problem: {}", n.text)
+                                } else {
+                                    n.text.clone()
+                                });
                                 if ui.small_button("Close").clicked() {
                                     closed = Some(i);
                                 }
@@ -927,7 +958,8 @@ impl App {
         let typing = self.page == Page::Typing;
         let focus = typing && self.settings.appearance.focus_mode;
         if self.settings.appearance.sidebar && !focus {
-            let frame = Frame::new().fill(self.palette.panel).inner_margin(Margin::symmetric(12, 12));
+            let frame =
+                Frame::new().fill(self.palette.panel).inner_margin(Margin::symmetric(12, 12));
             egui::Panel::left("sidebar")
                 .exact_size(200.0)
                 .resizable(false)
@@ -957,11 +989,14 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let size = ui.ctx().input(|i| {
             let v = i.viewport();
-            let normal = v.fullscreen != Some(true) && v.maximized != Some(true) && v.minimized != Some(true);
+            let normal = v.fullscreen != Some(true)
+                && v.maximized != Some(true)
+                && v.minimized != Some(true);
             v.inner_rect.filter(|_| normal).map(|r| [r.width(), r.height()])
         });
         // Stored in unscaled points, the unit used when the window is created.
-        self.window = size.map(|s| s.map(|v| v * self.settings.appearance.ui_scale)).or(self.window);
+        self.window =
+            size.map(|s| s.map(|v| v * self.settings.appearance.ui_scale)).or(self.window);
         self.frame(ui);
     }
 

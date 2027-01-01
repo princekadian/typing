@@ -120,7 +120,11 @@ impl Range {
         match self {
             Self::Day => {
                 let today = local_day(now);
-                (0..=24).map(|h| now - h * 3600).take_while(|t| local_day(*t) == today).last().unwrap_or(now)
+                (0..=24)
+                    .map(|h| now - h * 3600)
+                    .take_while(|t| local_day(*t) == today)
+                    .last()
+                    .unwrap_or(now)
                     / 3600
                     * 3600
             }

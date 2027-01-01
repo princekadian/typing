@@ -353,8 +353,11 @@ impl Engine {
             if self.cursor >= self.target.len() {
                 break;
             }
-            let state =
-                if g == self.target.get(self.cursor) { CellState::Correct } else { CellState::Incorrect };
+            let state = if g == self.target.get(self.cursor) {
+                CellState::Correct
+            } else {
+                CellState::Incorrect
+            };
             self.apply(Action::Typed { at: self.cursor, state });
         }
         self.redo.clear();
@@ -571,7 +574,11 @@ mod tests {
     fn type_keys(e: &mut Engine, keys: &str) {
         let mut t = e.events.last().map_or(0, |x| x.t_us / 1000 + 100);
         for g in keys.graphemes(true) {
-            if g == "<" { e.backspace(false, ms(t)) } else { e.input(g, None, ms(t)) }
+            if g == "<" {
+                e.backspace(false, ms(t))
+            } else {
+                e.input(g, None, ms(t))
+            }
             t += 100;
         }
     }
@@ -652,7 +659,8 @@ mod tests {
 
     #[test]
     fn backspace_can_be_disabled() {
-        let mut e = Engine::new("abc", EngineOptions { allow_backspace: false, ..Default::default() });
+        let mut e =
+            Engine::new("abc", EngineOptions { allow_backspace: false, ..Default::default() });
         type_keys(&mut e, "ax<");
         assert_eq!(e.cursor(), 2);
         assert_eq!(e.counters().backspaces, 0);
@@ -678,8 +686,10 @@ mod tests {
 
     #[test]
     fn time_limit_ends_exactly_and_rejects_late_input() {
-        let mut e =
-            Engine::new("aaaaaa", EngineOptions { time_limit: Some(ms(250)), ..Default::default() });
+        let mut e = Engine::new(
+            "aaaaaa",
+            EngineOptions { time_limit: Some(ms(250)), ..Default::default() },
+        );
         type_keys(&mut e, "aaaaa");
         assert_eq!(e.phase(), Phase::Finished);
         assert_eq!(e.counters().attempts, 3);
@@ -740,7 +750,8 @@ mod tests {
 
     #[test]
     fn navigation_keeps_following_text() {
-        let mut e = Engine::new("abcde", EngineOptions { allow_navigation: true, ..Default::default() });
+        let mut e =
+            Engine::new("abcde", EngineOptions { allow_navigation: true, ..Default::default() });
         type_keys(&mut e, "axc");
         e.move_left(false, ms(900));
         e.move_left(false, ms(901));

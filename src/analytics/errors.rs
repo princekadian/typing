@@ -82,15 +82,23 @@ impl Pattern {
     pub fn advice(self) -> &'static str {
         match self {
             Self::AdjacentKey => "Slow down slightly and return to the home row between reaches.",
-            Self::Transposition => "Practise the affected pairs at a steady pace; the hands are out of step.",
+            Self::Transposition => {
+                "Practise the affected pairs at a steady pace; the hands are out of step."
+            }
             Self::MissingCharacter => "Press each key fully. A controlled pace session helps.",
-            Self::ExtraCharacter => "Lift cleanly between keys. Strict mode gives immediate feedback.",
-            Self::RepeatedCharacter => "Shorten each key press, or raise the key repeat delay in your system.",
+            Self::ExtraCharacter => {
+                "Lift cleanly between keys. Strict mode gives immediate feedback."
+            }
+            Self::RepeatedCharacter => {
+                "Shorten each key press, or raise the key repeat delay in your system."
+            }
             Self::Capitalization => "Use the Shift key on the hand opposite the letter.",
             Self::ShiftError => "Practise symbols with the opposite Shift key.",
             Self::Punctuation => "Add a session with punctuation enabled.",
             Self::NumberRow => "Practise the number row without looking down.",
-            Self::PrematureSpace => "Finish the word before the thumb moves. Try accuracy training.",
+            Self::PrematureSpace => {
+                "Finish the word before the thumb moves. Try accuracy training."
+            }
             Self::MissingSpace => "Keep the thumb resting near the space bar.",
             Self::OtherSubstitution => "Practise the characters listed in the confusion table.",
         }
@@ -99,14 +107,27 @@ impl Pattern {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Edit {
-    Match { target: usize, typed: usize },
-    Substitute { target: usize, typed: usize },
+    Match {
+        target: usize,
+        typed: usize,
+    },
+    Substitute {
+        target: usize,
+        typed: usize,
+    },
     /// A due character that was not typed.
-    Missing { target: usize },
+    Missing {
+        target: usize,
+    },
     /// A typed character that was not due.
-    Extra { typed: usize },
+    Extra {
+        typed: usize,
+    },
     /// Two neighbours typed in reverse order. Holds the index of the first.
-    Swap { target: usize, typed: usize },
+    Swap {
+        target: usize,
+        typed: usize,
+    },
 }
 
 /// Optimal string alignment of `typed` against a prefix of `target`.
@@ -202,8 +223,8 @@ pub fn classify(engine: &Engine, keyboard: &Keyboard) -> Classified {
     let mut last: Option<(usize, EventKind)> = None;
 
     for e in engine.events() {
-        let contiguous = last
-            .is_some_and(|(pos, kind)| e.pos == pos + usize::from(kind != EventKind::Extra));
+        let contiguous =
+            last.is_some_and(|(pos, kind)| e.pos == pos + usize::from(kind != EventKind::Extra));
         if !contiguous {
             flush(&mut out, engine, keyboard, &mut run);
         }
@@ -344,7 +365,10 @@ mod tests {
     fn alignment_finds_each_edit() {
         let a = |t: &str, s: &str| {
             let (t, s): (Vec<char>, Vec<char>) = (t.chars().collect(), s.chars().collect());
-            align(&t, &s).into_iter().filter(|e| !matches!(e, Edit::Match { .. })).collect::<Vec<_>>()
+            align(&t, &s)
+                .into_iter()
+                .filter(|e| !matches!(e, Edit::Match { .. }))
+                .collect::<Vec<_>>()
         };
         assert_eq!(a("hello", "hello"), []);
         assert_eq!(a("hello", "ehllo"), [Edit::Swap { target: 0, typed: 0 }]);

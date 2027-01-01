@@ -103,10 +103,7 @@ impl Content {
 
     /// Word-based content that the punctuation, capital, number and symbol options apply to.
     pub fn takes_modifiers(&self) -> bool {
-        matches!(
-            self,
-            Self::Common | Self::Advanced | Self::Random | Self::Invented | Self::Weak
-        )
+        matches!(self, Self::Common | Self::Advanced | Self::Random | Self::Invented | Self::Weak)
     }
 
     /// Category used by the history and progress filters.

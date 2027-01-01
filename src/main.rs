@@ -74,6 +74,8 @@ fn main() {
         Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, paths, state)?))),
     );
     if let Err(e) = result {
-        fail(&format!("The window could not be opened: {e}. Updating the graphics driver may help."));
+        fail(&format!(
+            "The window could not be opened: {e}. Updating the graphics driver may help."
+        ));
     }
 }

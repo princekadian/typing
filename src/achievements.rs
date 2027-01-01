@@ -30,9 +30,21 @@ pub const ALL: [Achievement; 16] = [
     a("time_10h", "Ten hours", "Practise for a total of 10 hours"),
     a("time_50h", "Fifty hours", "Practise for a total of 50 hours"),
     a("weak_key", "Weakness solved", "Halve the error rate of a key you used to mistype often"),
-    a("fewer_errors", "Cleaner typing", "Halve your average error rate compared with your first 10 sessions"),
-    a("steady", "Steady hands", "Finish 10 sessions in a row with 95% accuracy and 75% consistency"),
-    a("endurance", "Long distance", "Type for 10 minutes in one session with at least 95% accuracy"),
+    a(
+        "fewer_errors",
+        "Cleaner typing",
+        "Halve your average error rate compared with your first 10 sessions",
+    ),
+    a(
+        "steady",
+        "Steady hands",
+        "Finish 10 sessions in a row with 95% accuracy and 75% consistency",
+    ),
+    a(
+        "endurance",
+        "Long distance",
+        "Type for 10 minutes in one session with at least 95% accuracy",
+    ),
 ];
 
 /// Identifiers of everything the history has earned. `sessions` is newest first.
@@ -103,9 +115,27 @@ mod tests {
     #[test]
     fn speed_needs_accuracy_and_length() {
         assert!(with(|s| s.wpm = 101.0).contains(&"wpm_100"));
-        assert!(!with(|s| { s.wpm = 101.0; s.accuracy = 90.0 }).contains(&"wpm_100"));
-        assert!(!with(|s| { s.wpm = 101.0; s.duration_s = 15.0 }).contains(&"wpm_100"));
-        assert!(with(|s| { s.wpm = 101.0; s.ranked = false }).is_empty());
+        assert!(
+            !with(|s| {
+                s.wpm = 101.0;
+                s.accuracy = 90.0
+            })
+            .contains(&"wpm_100")
+        );
+        assert!(
+            !with(|s| {
+                s.wpm = 101.0;
+                s.duration_s = 15.0
+            })
+            .contains(&"wpm_100")
+        );
+        assert!(
+            with(|s| {
+                s.wpm = 101.0;
+                s.ranked = false
+            })
+            .is_empty()
+        );
     }
 
     #[test]
