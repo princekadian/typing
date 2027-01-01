@@ -58,10 +58,7 @@ pub fn filter_bar(ui: &mut Ui, f: &mut Filter, sessions: &[Summary]) -> bool {
 }
 
 /// A key or combination whose recent figures differ from its lifetime figures.
-fn changes(
-    map: &crate::analytics::stats::AggregateMap,
-    min: f64,
-) -> Vec<(&str, &Aggregate, f64)> {
+fn changes(map: &crate::analytics::stats::AggregateMap, min: f64) -> Vec<(&str, &Aggregate, f64)> {
     let mut v: Vec<(&str, &Aggregate, f64)> = map
         .iter()
         // The recent figures need older ones to be compared with.
@@ -202,7 +199,13 @@ impl App {
             return;
         }
         egui::Grid::new("changes").num_columns(5).spacing([24.0, 5.0]).show(ui, |ui| {
-            for h in ["", "Accuracy, all time", "Accuracy, recent", "Interval, all time", "Interval, recent"] {
+            for h in [
+                "",
+                "Accuracy, all time",
+                "Accuracy, recent",
+                "Interval, all time",
+                "Interval, recent",
+            ] {
                 muted(ui, &p, h);
             }
             ui.end_row();

@@ -4,7 +4,9 @@ use eframe::egui::{self, RichText, Ui};
 
 use super::app::{App, Page};
 use super::charts::{LineChart, Series};
-use super::widgets::{date, date_time, duration, muted, optional, primary, progress, section, stats, title};
+use super::widgets::{
+    date, date_time, duration, muted, optional, primary, progress, section, stats, title,
+};
 use crate::achievements;
 
 impl App {

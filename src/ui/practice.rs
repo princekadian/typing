@@ -4,7 +4,9 @@ use eframe::egui::{self, DragValue, RichText, TextEdit, Ui};
 
 use super::app::{App, Confirm};
 use super::typing::Recipe;
-use super::widgets::{choose, duration, muted, primary, progress, row, section, show_token, title, toggle};
+use super::widgets::{
+    choose, duration, muted, primary, progress, row, section, show_token, title, toggle,
+};
 use crate::analytics::stats::TokenKind;
 use crate::analytics::weakness::{self, Assessment};
 use crate::config::settings::Intensity;
@@ -83,7 +85,8 @@ fn limit_editor(ui: &mut Ui, limit: &mut Limit, allow_text: bool) {
                 ui.selectable_value(limit, Limit::Words(n), n.to_string());
             }
             let mut custom = if let Limit::Words(n) = *limit { n } else { 75 };
-            let drag = DragValue::new(&mut custom).range(1..=5000).prefix("Custom: ").suffix(" words");
+            let drag =
+                DragValue::new(&mut custom).range(1..=5000).prefix("Custom: ").suffix(" words");
             if ui.add(drag).on_hover_text("Any number of words").changed() {
                 *limit = Limit::Words(custom);
             }
