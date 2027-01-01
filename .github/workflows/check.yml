@@ -1,0 +1,40 @@
+# Formatting, lints, tests and screenshots on Linux. The release workflow tests on Windows.
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: format, run: cargo fmt --check }
+          - { name: lint, run: cargo clippy --all-targets --locked -- -D warnings }
+          - { name: test, run: cargo test --locked --no-fail-fast }
+          - { name: screens, run: mkdir -p out && bash ci/screens.sh }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: check-${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: check-${{ matrix.name }}-
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev xvfb libgl1-mesa-dri libegl1 libxkbcommon-x11-0
+      - run: rustup toolchain install stable --profile minimal -c clippy,rustfmt --no-self-update && rustup default stable
+      - run: ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.name == 'screens' && always()
+        with: { name: screens, path: out/ }

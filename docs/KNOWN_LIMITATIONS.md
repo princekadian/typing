@@ -24,6 +24,9 @@ system font with a bold style.
 **Long histories.** Deleting a session recalculates all statistics of the profile. See
 [the measurements](BENCHMARKS.md). Typing stays possible meanwhile.
 
+**Memory.** The idle application needs about 50 MB, more than the 40 MB aimed for. An empty window with
+the same libraries already takes 36 MB. See [the measurements](BENCHMARKS.md).
+
 **Vertical sync** and the window mode of a new session take effect at the next start.
 
 **Packages.** The Windows files are not code-signed. Linux and macOS have no package. The tests run

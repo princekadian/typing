@@ -92,18 +92,3 @@ jobs:
       - run: gh release create "${{ github.ref_name }}" dist/*.exe dist/*.zip dist/SHA256SUMS.txt --repo "${{ github.repository }}" --title "Keywright ${{ github.ref_name }}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
-
-  # Development feedback, removed before the final version.
-  output:
-    if: always() && github.ref == 'refs/heads/main'
-    needs: [audit, test-windows, package]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: out }
-      - run: |
-          echo "${{ github.sha }}" > out/sha.txt
-          echo "audit ${{ needs.audit.result }}, test ${{ needs.test-windows.result }}, package ${{ needs.package.result }}" > out/status.txt
-          cd out && git init -q -b ci-windows && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Output for ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-windows

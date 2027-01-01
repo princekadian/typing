@@ -24,6 +24,6 @@ if (-not $iscc) {
 if ($LASTEXITCODE) { throw 'The installer could not be built' }
 
 Get-ChildItem dist -File -Include *.exe, *.zip -Recurse | ForEach-Object {
-    "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
-} | Set-Content dist/SHA256SUMS.txt
+    "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)`n"
+} | Set-Content -NoNewline dist/SHA256SUMS.txt
 Get-ChildItem dist | Format-Table Name, Length
